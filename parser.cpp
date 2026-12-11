@@ -63,6 +63,8 @@ public:
     const Token&     CurrentToken() const;
     void             NextToken(const char* file, int line);
     Token::TokenType PeekToken(const char* file, int line);
+    void             SkipPast(const std::vector<Token::TokenType>& ttList);
+    void             SkipPast(Token::TokenType tt) { SkipPast(std::vector<Token::TokenType>{ tt }); }
 
     // Simple expression parsing
     ExprAST* ParseExpression();
@@ -422,6 +424,20 @@ bool Parser::AcceptToken(Token::TokenType type, const char* file, int line)
 #define Error(a, ...) Error(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
 #define ErrorT(T, a, ...) Error<T>(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
 
+void Parser::SkipPast(const std::vector<Token::TokenType>& ttList)
+{
+    bool done = false;
+    do
+    {
+	Token::TokenType t = CurrentToken().GetToken();
+	NextToken();
+	if (std::find(ttList.begin(), ttList.end(), t) != ttList.end())
+	{
+	    done = true;
+	}
+    } while (!done);
+}
+
 Types::TypeDecl* Parser::GetTypeDecl(const std::string& name)
 {
     if (const auto typeDef = llvm::dyn_cast_or_null<const TypeDef>(nameStack.Find(name)))
@@ -543,15 +559,18 @@ ExprAST* Parser::ParseGoto()
     if (Expect(Token::Integer, ExpectConsume))
     {
 	int n = t.GetIntVal();
-	if (!nameStack.FindTopLevel(std::to_string(n)))
+	if (nameStack.FindTopLevel(std::to_string(n)))
 	{
-	    if (!nameStack.Find(std::to_string(n)))
-	    {
-		return Error(t, "Label not defined");
-	    }
-	    return Error(t, "Label and GOTO need to be declared in the same scope");
+	    return new GotoAST(t.Loc(), n);
 	}
-	return new GotoAST(t.Loc(), n);
+	std::string err = "Label not defined";
+	if (nameStack.Find(std::to_string(n)))
+	{
+
+	    err = "Label and GOTO need to be declared in the same scope";
+	}
+	SkipPast(Token::Semicolon);
+	return Error(t, err);
     }
     return 0;
 }
@@ -3562,7 +3581,7 @@ ExprAST* Parser::ParseStatement()
 	    }
 	    return expr;
 	}
-	break;
+	return 0;
     }
     return Error("Syntax error");
 }

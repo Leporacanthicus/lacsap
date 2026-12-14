@@ -54,10 +54,24 @@ namespace Constants
 	T value;
     };
 
-    using IntConstDecl = ConstDeclBase<uint64_t, Types::IntegerDecl, CK_IntConstDecl>;
     using RealConstDecl = ConstDeclBase<double, Types::RealDecl, CK_RealConstDecl>;
     using CharConstDecl = ConstDeclBase<char, Types::CharDecl, CK_CharConstDecl>;
     using BoolConstDecl = ConstDeclBase<char, Types::BoolDecl, CK_BoolConstDecl>;
+    using IntConstDeclBase = ConstDeclBase<uint64_t, Types::IntegerDecl, CK_IntConstDecl>;
+
+    class IntConstDecl : public IntConstDeclBase
+    {
+    public:
+	IntConstDecl(const Location& w, uint64_t v, Token::TokenType tt)
+	    : IntConstDeclBase(w, v), tokenType(tt)
+	{
+	}
+	Token::TokenType TokenType() const { return tokenType; }
+	Token            Translate() const override { return Token(tokenType, loc, value); }
+
+    protected:
+	Token::TokenType tokenType;
+    };
 
     class EnumConstDecl : public ConstDecl
     {

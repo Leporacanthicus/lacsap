@@ -14,6 +14,7 @@ public:
     {
 	// Values of different types
 	Integer,
+	IntegerBitwise,
 	Real,
 	StringLiteral,
 	Char,
@@ -156,7 +157,8 @@ public:
 
     uint64_t GetIntVal() const
     {
-	ICE_IF(type != Token::Integer && type != Token::Char, "Request for integer value from wrong type???");
+	ICE_IF(type != Token::Integer && type != Token::IntegerBitwise && type != Token::Char,
+	       "Request for integer value from wrong type???");
 	return intVal;
     }
 

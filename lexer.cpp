@@ -71,17 +71,26 @@ static T SafeConvert(const std::string& num, bool& err, FN fn, int base)
 static Token ConvertInt(const std::string& num, const Location& w, int base)
 {
     bool     err;
+    Token::TokenType tt = Token::Integer;
+    if (base == 0)
+    {
+	base = 10;
+    }
+    else
+    {
+	tt = Token::IntegerBitwise;
+    }
     uint64_t v = SafeConvert<uint64_t>(num, err, strtoull, base);
     if (err)
     {
 	return Token(Token::Overflow, w);
     }
-    return Token(Token::Integer, w, v);
+    return Token(tt, w, v);
 }
 
 bool ValidForBase(char c, int base)
 {
-    if (base == 10)
+    if (base == 10 || base == 0)
 	return isdigit(c);
     if (base == 16)
 	return isxdigit(c);
@@ -101,7 +110,7 @@ Token Lexer::NumberToken()
     int             ch = CurChar();
     const Location& w = Where();
     std::string     num;
-    int             base = 10;
+    int             base = 0;
 
     if (ch == '$')
     {
@@ -127,7 +136,7 @@ Token Lexer::NumberToken()
 	    ch = NextChar();
 	    while (ValidForBase(ch, base) || ch == '#')
 	    {
-		if (ch == '#' && base == 10)
+		if (ch == '#' && base == 0)
 		{
 		    ch = NextChar();
 		    bool err;

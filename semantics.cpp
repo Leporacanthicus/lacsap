@@ -778,7 +778,7 @@ void TypeCheckVisitor::Check<ForExprAST>(ForExprAST* f)
     }
     if (f->end)
     {
-	if (const Types::TypeDecl* ty = f->start->Type()->AssignableType(vty))
+	if (const Types::TypeDecl* ty = vty->AssignableType(f->start->Type()))
 	{
 	    f->start = Recast(f->start, ty);
 	}
@@ -786,7 +786,7 @@ void TypeCheckVisitor::Check<ForExprAST>(ForExprAST* f)
 	{
 	    bad = true;
 	}
-	if (const Types::TypeDecl* ty = f->end->Type()->AssignableType(vty))
+	if (const Types::TypeDecl* ty = vty->AssignableType(f->end->Type()))
 	{
 	    f->end = Recast(f->end, ty);
 	}
@@ -809,7 +809,7 @@ void TypeCheckVisitor::Check<ForExprAST>(ForExprAST* f)
 	{
 	    if (arrDecl->Ranges().size() != 1)
 	    {
-		Error(f->start, "Expected signle dimension array");
+		Error(f->start, "Expected single dimension array");
 	    }
 	    if (!arrDecl->SubType()->CompatibleType(vty))
 	    {

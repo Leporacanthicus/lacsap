@@ -23,7 +23,8 @@ Token::Token(TokenType t, const Location& w, const std::string& str) : type(t), 
 
 Token::Token(TokenType t, const Location& w, uint64_t v) : type(t), where(w), intVal(v)
 {
-    ICE_IF(t != Token::Integer && t != Token::Char, "Invalid token construction");
+    ICE_IF(t != Token::Integer && t != Token::IntegerBitwise && t != Token::Char,
+           "Invalid token construction");
 }
 
 Token::Token(const Location& w, double v) : type(Token::Real), where(w), realVal(v) {}
@@ -150,6 +151,7 @@ static std::vector<TokenEntry> tokenTable = {
     { Token::Equal, false, "=" },
     { Token::NotEqual, false, "<>" },
     { Token::Integer, false, "integer" },
+    { Token::IntegerBitwise, false, "integerbits" },
     { Token::Real, false, "real" },
     { Token::Boolean, false, "boolean" },
     { Token::Char, false, "char" },
@@ -186,6 +188,7 @@ static std::vector<TokenEntry> tokenTable = {
     { Token::SizeOf, true, "sizeof" },
     { Token::Identifier, false, "identifier" },
     { Token::Unknown, false, "Unknown" },
+    { Token::Overflow, false, "Overflow Error" },
     { Token::EndOfFile, false, "EOF" },
 };
 

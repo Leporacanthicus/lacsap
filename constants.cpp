@@ -10,14 +10,13 @@
 
 namespace Constants
 {
-
     template<>
-    Token IntConstDecl::Translate() const
+    Token IntConstDeclBase::Translate() const
     {
 	return Token(Token::Integer, loc, value);
     }
     template<>
-    void IntConstDecl::dump() const
+    void IntConstDeclBase::dump() const
     {
 	std::cerr << "IntConstDecl: " << Value() << std::endl;
     }
@@ -188,7 +187,7 @@ namespace Constants
 	const auto rhsI = llvm::dyn_cast<IntConstDecl>(&rhs);
 	if (lhsI && rhsI)
 	{
-	    return new IntConstDecl(Location(), fn(lhsI->Value(), rhsI->Value()));
+	    return new IntConstDecl(Location(), fn(lhsI->Value(), rhsI->Value()), Token::Integer);
 	}
 	return 0;
     }
@@ -307,7 +306,7 @@ namespace Constants
     {
 	if (auto intConst = llvm::dyn_cast<IntConstDecl>(cd))
 	{
-	    return new IntConstDecl(intConst->Loc(), func(intConst->Value()));
+	    return new IntConstDecl(intConst->Loc(), func(intConst->Value()), intConst->TokenType());
 	}
 	if (auto enumConst = llvm::dyn_cast<EnumConstDecl>(cd))
 	{
@@ -348,7 +347,7 @@ namespace Constants
 	if (auto ic = llvm::dyn_cast<IntConstDecl>(&lhs))
 	{
 	    int x = ic->Value();
-	    return new IntConstDecl(ic->Loc(), PowerToInt(x, y));
+	    return new IntConstDecl(ic->Loc(), PowerToInt(x, y), Token::Integer);
 	}
 
 	if (auto rc = llvm::dyn_cast<RealConstDecl>(&lhs))
@@ -423,13 +422,13 @@ namespace Constants
 	      return UpdateValueSameType(args[0], [n](int64_t v) { return v - n; });
 	  } },
 	{ "ord", 1, 1, [](const ConstArgs& args) -> const ConstDecl*
-	  { return new IntConstDecl(args[0]->Loc(), ToInt(args[0])); } },
+	  { return new IntConstDecl(args[0]->Loc(), ToInt(args[0]), Token::Integer); } },
 	{ "length", 1, 1,
 	  [](const ConstArgs& args) -> const ConstDecl*
 	  {
 	      if (auto strConst = llvm::dyn_cast<StringConstDecl>(args[0]))
 	      {
-	          return new IntConstDecl(strConst->Loc(), strConst->Value().length());
+	          return new IntConstDecl(strConst->Loc(), strConst->Value().length(), Token::Integer);
 	      }
 	      return 0;
 	  } },
@@ -497,7 +496,7 @@ namespace Constants
 	  {
 	      if (auto rc = llvm::dyn_cast<RealConstDecl>(args[0]))
 	      {
-	          return new IntConstDecl(rc->Loc(), (int64_t)(rc->Value()));
+	          return new IntConstDecl(rc->Loc(), (int64_t)(rc->Value()), Token::Integer);
 	      }
 	      return 0;
 	  } },
@@ -507,7 +506,7 @@ namespace Constants
 	  {
 	      if (auto rc = llvm::dyn_cast<RealConstDecl>(args[0]))
 	      {
-	          return new IntConstDecl(rc->Loc(), (int64_t)(round(rc->Value())));
+	          return new IntConstDecl(rc->Loc(), (int64_t)(round(rc->Value())), Token::Integer);
 	      }
 	      return 0;
 	  } },

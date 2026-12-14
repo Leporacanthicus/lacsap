@@ -657,6 +657,7 @@ int64_t Parser::ParseConstantValue(Token::TokenType& tt, Types::TypeDecl*& type)
     switch (tt)
     {
     case Token::Integer:
+    case Token::IntegerBitwise:
 	type = Types::Get<Types::IntegerDecl>();
 	result = token.GetIntVal();
 	break;
@@ -991,7 +992,9 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
     const Constants::ConstDecl* cd = 0;
     int                         mul = 1;
 
-    switch (CurrentToken().GetToken())
+    Token::TokenType tt = CurrentToken().GetToken();
+
+    switch (tt)
     {
     case Token::Minus:
 	mul = -1;
@@ -1030,13 +1033,19 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
 	break;
 
     case Token::Integer:
+    case Token::IntegerBitwise:
     {
 	uint64_t v = CurrentToken().GetIntVal();
 	if (unaryToken == Token::Not)
 	{
+	    tt = Token::Integer;
 	    v = ~v;
 	}
-	cd = new Constants::IntConstDecl(loc, v * mul);
+	if (mul != 1)
+	{
+	    tt = Token::Integer;
+	}
+	cd = new Constants::IntConstDecl(loc, v * mul, tt);
 	NextToken();
 	break;
     }
@@ -1081,7 +1090,7 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
 	{
 	    fc->EnsureSized();
 	}
-	cd = new Constants::IntConstDecl(loc, ty->Size() * mul);
+	cd = new Constants::IntConstDecl(loc, ty->Size() * mul, Token::Integer);
 	break;
     }
 
@@ -1137,7 +1146,7 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
 		}
 		else if (const auto id = llvm::dyn_cast<Constants::IntConstDecl>(cd))
 		{
-		    cd = new Constants::IntConstDecl(loc, -id->Value());
+		    cd = new Constants::IntConstDecl(loc, -id->Value(), id->TokenType());
 		}
 		else
 		{
@@ -2155,10 +2164,19 @@ ExprAST* Parser::ParseIntegerExpr(const Token& token)
     int64_t          val = token.GetIntVal();
     const Location&  loc = token.Loc();
     Types::TypeDecl* type = Types::Get<Types::IntegerDecl>();
-
-    if (val > std::numeric_limits<unsigned int>::max())
+    if (token.GetToken() == Token::IntegerBitwise)
     {
-	type = Types::Get<Types::Int64Decl>();
+	if ((val & 0xffffffff) != val)
+	{
+	    type = Types::Get<Types::Int64Decl>();
+	}
+    }
+    else
+    {
+	if (val > std::numeric_limits<int>::max())
+	{
+	    type = Types::Get<Types::Int64Decl>();
+	}
     }
     NextToken();
     return new IntegerExprAST(loc, val, type);
@@ -2193,7 +2211,10 @@ void Parser::ParseLabels()
 
 ExprAST* Parser::ParseExprElement()
 {
-    Token token = TranslateToken(CurrentToken());
+    //    Token token = TranslateToken(CurrentToken());
+    Token token = CurrentToken();
+    token = TranslateToken(token);
+
     switch (token.GetToken())
     {
     case Token::Default:
@@ -2208,6 +2229,7 @@ ExprAST* Parser::ParseExprElement()
 	return new RealExprAST(token.Loc(), token.GetRealVal());
 
     case Token::Integer:
+    case Token::IntegerBitwise:
 	return ParseIntegerExpr(token);
 
     case Token::Char:
@@ -4759,8 +4781,8 @@ Parser::Parser(Source& source) : lexer(source), nextTokenValid(false), errCnt(0)
           AddType("complex", Types::Get<Types::ComplexDecl>()) &&
           nameStack.Add(new EnumDef("false", 0, Types::Get<Types::BoolDecl>())) &&
           nameStack.Add(new EnumDef("true", 1, Types::Get<Types::BoolDecl>())) &&
-          AddConst("maxint", new Constants::IntConstDecl(unknownLoc, INT_MAX)) &&
-          AddConst("maxchar", new Constants::IntConstDecl(unknownLoc, UCHAR_MAX)) &&
+          AddConst("maxint", new Constants::IntConstDecl(unknownLoc, INT_MAX, Token::Integer)) &&
+          AddConst("maxchar", new Constants::IntConstDecl(unknownLoc, UCHAR_MAX, Token::Integer)) &&
           AddConst("pi", new Constants::RealConstDecl(unknownLoc, llvm::numbers::pi)) &&
           AddConst("maxreal", new Constants::RealConstDecl(unknownLoc, maxReal)) &&
           AddConst("minreal", new Constants::RealConstDecl(unknownLoc, minReal)) &&

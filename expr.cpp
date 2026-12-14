@@ -257,6 +257,11 @@ static llvm::Constant* NoOpValue()
 
 llvm::Constant* MakeConstant(uint64_t val, Types::TypeDecl* ty)
 {
+    if (verbosity > 1)
+    {
+	std::cerr << "Making integer constant " << val << " using " << ty->Size() * 8 << " bits."
+	          << std::endl;
+    }
     return llvm::ConstantInt::get(ty->LlvmType(), val);
 }
 

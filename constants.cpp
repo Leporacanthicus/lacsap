@@ -469,6 +469,16 @@ namespace Constants
 	      }
 	      return 0;
 	  } },
+	{ "log", 1, 1,
+	  [](const ConstArgs& args) -> const ConstDecl*
+	  {
+	      if (auto rc = llvm::dyn_cast<RealConstDecl>(args[0]))
+	      {
+	          return new RealConstDecl(rc->Loc(), std::log10(rc->Value()));
+	      }
+	      return 0;
+	  } },
+
 	{ "frac", 1, 1,
 	  [](const ConstArgs& args) -> const ConstDecl*
 	  {
@@ -517,6 +527,16 @@ namespace Constants
 	      if (auto rc = llvm::dyn_cast<IntConstDecl>(args[0]))
 	      {
 	          return new BoolConstDecl(rc->Loc(), rc->Value() & 1);
+	      }
+	      return 0;
+	  } },
+
+	{ "sqrt", 1, 1,
+	  [](const ConstArgs& args) -> const ConstDecl*
+	  {
+	      if (auto rc = llvm::cast<RealConstDecl>(ToRealConstDecl(args[0])))
+	      {
+	          return new RealConstDecl(rc->Loc(), std::sqrt(rc->Value()));
 	      }
 	      return 0;
 	  } },

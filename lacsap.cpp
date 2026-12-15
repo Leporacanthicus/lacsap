@@ -34,6 +34,7 @@ bool     rangeCheck;
 bool     debugInfo;
 bool     callGraph;
 Model    model = m64;
+MemModel memModel = small;
 bool     caseInsensitive = true;
 EmitType emitType;
 Standard standard = none;
@@ -88,6 +89,12 @@ static llvm::cl::opt<Standard, true> StandardOpt("std", llvm::cl::desc("ISO stan
                                                                   clEnumVal(iso7185, "ISO-7185 mode"),
                                                                   clEnumVal(iso10206, "ISO-10206 mode")),
                                                  llvm::cl::location(standard));
+
+static llvm::cl::opt<MemModel, true> MemoryModel(
+    "mcmodel", llvm::cl::desc("Memory model"),
+    llvm::cl::values(clEnumVal(small, "Small memory"), clEnumVal(medium, "medium: Large data, Small code"),
+                     clEnumVal(large, "large: Large data, Large code")),
+    llvm::cl::location(memModel));
 
 static void RunOptimisationPasses(llvm::Module& theModule)
 {

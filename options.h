@@ -24,6 +24,13 @@ enum Model
     m64,
 };
 
+enum MemModel
+{
+    small,
+    medium,
+    large
+};
+
 enum Standard
 {
     none,
@@ -39,6 +46,7 @@ extern bool        debugInfo;
 extern bool        callGraph;
 extern OptLevel    optimization;
 extern Model       model;
+extern MemModel    memModel;
 extern bool        caseInsensitive;
 extern bool        dumpClosureInfo;
 extern EmitType    emitType;

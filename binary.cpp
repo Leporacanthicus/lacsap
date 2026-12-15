@@ -155,8 +155,25 @@ bool CreateBinary(llvm::Module* module, const std::string& filename, EmitType em
 	{
 	    debugFlag = " -g";
 	}
-	std::string cmd = compiler + " " + modelStr + verboseflags + " " + objname + " -L\"" + libpath +
-	                  "\" -lruntime" + modelStr + debugFlag + " -lm -o " + exename;
+	std::string memModelStr = " -mcmodel=";
+	switch (memModel)
+	{
+	case small:
+	    memModelStr += "small ";
+	    break;
+	case medium:
+	    memModelStr += "medium -Wl,--no-relax ";
+	    break;
+	case large:
+	    memModelStr += "large -Wl,--no-relax ";
+	    break;
+	default:
+	    ICE("Unknown memory model value");
+	    break;
+	}
+
+	std::string cmd = compiler + " " + modelStr + memModelStr + verboseflags + " " + objname + " -L\"" +
+	                  libpath + "\" -lruntime" + modelStr + debugFlag + " -lm -o " + exename;
 	if (verbosity)
 	{
 	    std::cerr << "Executing final link command: " << cmd << std::endl;

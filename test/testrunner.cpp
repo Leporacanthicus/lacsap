@@ -11,6 +11,12 @@
 std::string compilers[] = { "../lacsap", "fpc -Mdelphi" };
 std::string compiler = compilers[0];
 
+enum TestFlags
+{
+    LACSAP_ONLY = 1 << 0,
+    MCMODEL = 1 << 1,
+};
+
 double totalTime;
 
 // TODO: Move this to a "utility" library?
@@ -73,7 +79,7 @@ bool Check(const std::string& errFile, const std::string& tplFile)
 class TestCase
 {
 public:
-    TestCase(const std::string& nm, const std::string& src, const std::string& arg);
+    TestCase(const std::string& nm, const std::string& src, const std::string& arg, int flags);
     // Compile, Run and Result functions return false on "failure", true on "good"
     virtual void        Clean();
     virtual bool        Compile(const std::string& options);
@@ -87,10 +93,11 @@ protected:
     std::string name;
     std::string source;
     std::string args;
+    int         flags;
 };
 
-TestCase::TestCase(const std::string& nm, const std::string& src, const std::string& arg)
-    : name(nm), source(src), args(arg)
+TestCase::TestCase(const std::string& nm, const std::string& src, const std::string& arg, int ff)
+    : name(nm), source(src), args(arg), flags(ff)
 {
 }
 
@@ -106,7 +113,12 @@ void TestCase::Clean()
 
 bool TestCase::Compile(const std::string& options)
 {
-    if (RunCmd(compiler + " " + options + " " + Dir() + "/" + source) == 0)
+    std::string extraOpt = "";
+    if (flags & MCMODEL)
+    {
+	extraOpt = "-mcmodel=medium";
+    }
+    if (RunCmd(compiler + " " + options + " " + extraOpt + " " + Dir() + "/" + source) == 0)
     {
 	return true;
     }
@@ -139,7 +151,7 @@ std::string TestCase::Name() const
 class FileTestCase : public TestCase
 {
 public:
-    FileTestCase(const std::string& nm, const std::string& src, const std::string& arg);
+    FileTestCase(const std::string& nm, const std::string& src, const std::string& arg, int ff);
     virtual bool        Result();
     virtual std::string Dir() { return "File"; }
 
@@ -147,8 +159,8 @@ private:
     std::string diffArgs;
 };
 
-FileTestCase::FileTestCase(const std::string& nm, const std::string& src, const std::string& arg)
-    : TestCase(nm, src, ""), diffArgs(arg)
+FileTestCase::FileTestCase(const std::string& nm, const std::string& src, const std::string& arg, int ff)
+    : TestCase(nm, src, "", ff), diffArgs(arg)
 {
 }
 
@@ -161,7 +173,7 @@ bool FileTestCase::Result()
 class TimeTestCase : public TestCase
 {
 public:
-    TimeTestCase(const std::string& nm, const std::string& src, const std::string& arg);
+    TimeTestCase(const std::string& nm, const std::string& src, const std::string& arg, int flags);
     virtual bool        Result();
     virtual bool        Compile(const std::string& options);
     virtual std::string Dir() { return "Time"; }
@@ -171,8 +183,8 @@ private:
     std::chrono::time_point<std::chrono::steady_clock> start, end;
 };
 
-TimeTestCase::TimeTestCase(const std::string& nm, const std::string& src, const std::string& arg)
-    : TestCase(nm, src, ""), maxTime(std::stol(arg))
+TimeTestCase::TimeTestCase(const std::string& nm, const std::string& src, const std::string& arg, int ff)
+    : TestCase(nm, src, "", ff), maxTime(std::stol(arg))
 {
 }
 
@@ -202,15 +214,16 @@ bool TimeTestCase::Result()
 class CompileTimeError : public TestCase
 {
 public:
-    CompileTimeError(const std::string& nm, const std::string& src, const std::string& arg);
+    CompileTimeError(const std::string& nm, const std::string& src, const std::string& arg, int flags);
     bool                Compile(const std::string& options);
     bool                Result();
     bool                Run();
     virtual std::string Dir() { return "CompErr"; }
 };
 
-CompileTimeError::CompileTimeError(const std::string& nm, const std::string& src, const std::string& arg)
-    : TestCase(nm, src, arg)
+CompileTimeError::CompileTimeError(const std::string& nm, const std::string& src, const std::string& arg,
+                                   int ff)
+    : TestCase(nm, src, arg, ff)
 {
 }
 
@@ -235,25 +248,25 @@ bool CompileTimeError::Result()
 }
 
 TestCase* TestCaseFactory(const std::string& type, const std::string& name, const std::string& source,
-                          const std::string& args)
+                          const std::string& args, int flags)
 {
     if (type == "File")
     {
-	return new FileTestCase(name, source, args);
+	return new FileTestCase(name, source, args, flags);
     }
 
     if (type == "Time")
     {
-	return new TimeTestCase(name, source, args);
+	return new TimeTestCase(name, source, args, flags);
     }
 
     if (type == "CompErr")
     {
-	return new CompileTimeError(name, source, args);
+	return new CompileTimeError(name, source, args, flags);
     }
 
     assert(type == "Basic");
-    return new TestCase(name, source, args);
+    return new TestCase(name, source, args, flags);
 }
 
 class TestResult
@@ -311,11 +324,6 @@ private:
     int                        fail;
     std::map<std::string, int> failStageMap;
     std::vector<Failure>       failedTests;
-};
-
-enum TestFlags
-{
-    LACSAP_ONLY = 1 << 0,
 };
 
 struct TestEntry
@@ -475,6 +483,7 @@ TestEntry testCaseList[] = {
     { 0, "Basic", "Read Boolean", "readbool.pas", " < readbool.txt" },
     { 0, "Basic", "Write Enums", "writeenum.pas", "" },
     { 0, "Basic", "Range to Real convert", "range2real.pas", "" },
+    { MCMODEL, "Basic", "Powers", "powers.pas", "" },
 
     { 0, "File", "CopyFile", "copyfile.pas", "File/infile.dat File/outfile.dat" },
     // get from files not supported.
@@ -601,7 +610,7 @@ int main(int argc, char** argv)
 	{
 	    if ((t.flags & flags) == 0)
 	    {
-		tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args));
+		tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args, t.flags));
 	    }
 	}
     }
@@ -612,7 +621,7 @@ int main(int argc, char** argv)
 	{
 	    if ((t.flags & flags) == 0)
 	    {
-		tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args));
+		tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args, t.flags));
 	    }
 	}
     }

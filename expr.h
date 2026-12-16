@@ -594,6 +594,16 @@ public:
     static bool             classof(const ExprAST* e) { return e->getKind() == EK_Function; }
     void                    accept(ASTVisitor& v) override;
     void                    EndLoc(const Location& loc) { endLoc = loc; }
+    void                            SetBody(BlockAST* b)
+    {
+	ICE_IF(body, "Can't set a second body");
+	body = b;
+    }
+    void SetVarDecls(const std::vector<VarDeclAST*>& v)
+    {
+	ICE_IF(varDecls.size(), "Can't set vardecls if already set");
+	varDecls = v;
+    }
 
 private:
     PrototypeAST*             proto;

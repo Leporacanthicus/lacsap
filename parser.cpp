@@ -3804,10 +3804,15 @@ FunctionAST* Parser::ParseFunction(int level)
 		return 0;
 	    }
 
-	    FunctionAST* fn = new FunctionAST(loc, proto, varDecls, body);
-	    if (!proto->Function())
+	    FunctionAST* fn;
+	    if ((fn = proto->Function()))
 	    {
-		proto->SetFunction(fn);
+		fn->SetBody(body);
+		fn->SetVarDecls(varDecls);
+	    }
+	    else
+	    {
+		fn = new FunctionAST(loc, proto, varDecls, body);
 	    }
 	    for (auto s : subFunctions)
 	    {

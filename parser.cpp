@@ -109,7 +109,7 @@ public:
     ExprAST*      ParseStatement();
     VarDeclAST*   ParseVarDecls();
     BlockAST*     ParseBlock(Location& endLoc);
-    FunctionAST*  ParseDefinition(int level);
+    FunctionAST*  ParseFunction(int level);
     PrototypeAST* ParsePrototype(NamePolicy nmPolicy);
     bool          ParseProgram(ParserType type);
     void          ParseLabels();
@@ -3650,7 +3650,7 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
     return new BlockAST(loc, v);
 }
 
-FunctionAST* Parser::ParseDefinition(int level)
+FunctionAST* Parser::ParseFunction(int level)
 {
     TRACE();
 
@@ -3787,7 +3787,7 @@ FunctionAST* Parser::ParseDefinition(int level)
 	case Token::Function:
 	case Token::Procedure:
 	{
-	    if (FunctionAST* fn = ParseDefinition(level + 1))
+	    if (FunctionAST* fn = ParseFunction(level + 1))
 	    {
 		subFunctions.push_back(fn);
 	    }
@@ -4668,7 +4668,7 @@ ExprAST* Parser::ParseUnit(ParserType type)
 
 	case Token::Function:
 	case Token::Procedure:
-	    curAst = ParseDefinition(0);
+	    curAst = ParseFunction(0);
 	    break;
 
 	case Token::Var:

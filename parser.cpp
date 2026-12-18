@@ -3668,7 +3668,12 @@ FunctionAST* Parser::ParseFunction(int level)
     const NamedObject* def = nameStack.Find(name);
     const auto         fnDef = llvm::dyn_cast_or_null<const FuncDef>(def);
     std::string        shortname;
-    if (!(fnDef && fnDef->Proto() && fnDef->Proto() == proto))
+    // If we didn't find a function definition, or the function
+    // definition didn't have a prototype, or the prototype is different,
+    // then we need to create a function declaration.
+    // If all matches, we have an actual function definition with a body
+    // ... or it's an error...
+    if (!fnDef || !fnDef->Proto() || fnDef->Proto() != proto)
     {
 	shortname = ShortName(name);
 	// Allow "inline" keyword. Currently ignored...
@@ -4774,6 +4779,9 @@ Parser::Parser(Source& source) : lexer(source), nextTokenValid(false), errCnt(0)
     const llvm::fltSemantics& sem = llvm::APFloat::IEEEdouble();
     double                    maxReal = llvm::APFloat::getLargest(sem).convertToDouble();
     double                    minReal = llvm::APFloat::getLargest(sem, /*Negative=*/true).convertToDouble();
+    int                       maxchar = std::numeric_limits<unsigned char>::max();
+    int                       maxint = std::numeric_limits<int>::max();
+    int64_t                   maxlong = std::numeric_limits<int64_t>::max();
     Location                  unknownLoc;
     if (!(AddType("integer", Types::Get<Types::IntegerDecl>()) &&
           AddType("longint", Types::Get<Types::Int64Decl>()) &&
@@ -4786,8 +4794,9 @@ Parser::Parser(Source& source) : lexer(source), nextTokenValid(false), errCnt(0)
           AddType("complex", Types::Get<Types::ComplexDecl>()) &&
           nameStack.Add(new EnumDef("false", 0, Types::Get<Types::BoolDecl>())) &&
           nameStack.Add(new EnumDef("true", 1, Types::Get<Types::BoolDecl>())) &&
-          AddConst("maxint", new Constants::IntConstDecl(unknownLoc, INT_MAX, Token::Integer)) &&
-          AddConst("maxchar", new Constants::IntConstDecl(unknownLoc, UCHAR_MAX, Token::Integer)) &&
+          AddConst("maxint", new Constants::IntConstDecl(unknownLoc, maxint, Token::Integer)) &&
+          AddConst("maxlongint", new Constants::IntConstDecl(unknownLoc, maxlong, Token::Integer)) &&
+          AddConst("maxchar", new Constants::IntConstDecl(unknownLoc, maxchar, Token::Integer)) &&
           AddConst("pi", new Constants::RealConstDecl(unknownLoc, llvm::numbers::pi)) &&
           AddConst("maxreal", new Constants::RealConstDecl(unknownLoc, maxReal)) &&
           AddConst("minreal", new Constants::RealConstDecl(unknownLoc, minReal)) &&

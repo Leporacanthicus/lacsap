@@ -191,7 +191,7 @@ void CallGraphClosureCollector::CollectUseData(FunctionAST* f)
     AddVarDecls(f->Proto()->Args(), f);
     if (dumpClosureInfo)
     {
-	std::cerr << "Funcion: " << f->Proto()->Name() << std::endl;
+	std::cerr << "Function: " << f->Proto()->Name() << std::endl;
 	if (collector.uses.size())
 	{
 	    std::cerr << "Uses:" << std::endl;
@@ -269,8 +269,7 @@ void BuildClosures(ExprAST* ast)
 	// Remove local declarations.
 	RemoveFromUses(uses, v.declMap[func]);
 
-	// Now search up the stack until to see if
-	// it's local "above" us.
+	// Now search up the stack until to see if it's local "above" us.
 	std::set<VarDef> used;
 	for (auto use : uses)
 	{
@@ -300,7 +299,7 @@ void BuildClosures(ExprAST* ast)
 	{
 	    if (dumpClosureInfo)
 	    {
-		std::cerr << "For " << func->Proto()->Name() << " Add closure: " << std::endl;
+		std::cerr << "For function '" << func->Proto()->Name() << "' add closure: " << std::endl;
 		closure->dump();
 	    }
 	    func->Proto()->AddExtraArgsFirst(

@@ -1736,6 +1736,12 @@ llvm::Value* CallExprAST::CodeGen()
 
     BasicDebugInfo(this);
 
+    if (verbosity > 1)
+    {
+	std::cerr << "Call to: " << std::endl;
+	callee->dump();
+    }
+
     llvm::Value* calleF = callee->CodeGen();
     ICE_IF(!calleF, "Expected function to generate some code");
 
@@ -2092,8 +2098,11 @@ void FunctionAST::DoDump() const
 {
     std::cerr << "Function: " << std::endl;
     proto->DoDump();
-    std::cerr << "Function body:" << std::endl;
-    body->DoDump();
+    if (body)
+    {
+	std::cerr << "Function body:" << std::endl;
+	body->DoDump();
+    }
 }
 
 void FunctionAST::accept(ASTVisitor& v)

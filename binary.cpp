@@ -79,15 +79,13 @@ static void CreateObject(llvm::Module* module, const std::string& objname)
     }
 
     llvm::TargetOptions                  options;
-    std::string                          FeaturesStr = GetFeatureString();
+    std::string                          featuresStr = GetFeatureString();
     std::unique_ptr<llvm::TargetMachine> tm(
-        target->createTargetMachine(triple, mcpu, FeaturesStr, options, llvm::Reloc::PIC_));
+        target->createTargetMachine(triple, mcpu, featuresStr, options, llvm::Reloc::PIC_));
 
-    if (!tm)
-    {
-	std::cerr << "Error: Could not create targetmachine." << std::endl;
-	return;
-    }
+    ICE_IF(!tm, "Error: Could not create targetmachine.");
+
+    tm->setCodeModel(module->getCodeModel().value_or(llvm::CodeModel::Small));
 
     llvm::legacy::PassManager           PM;
     llvm::TargetLibraryInfoWrapperPass* TLI = new llvm::TargetLibraryInfoWrapperPass(triple);
@@ -200,6 +198,7 @@ llvm::Module* CreateModule()
 {
     llvm::InitializeNativeTarget();
 
+    // Todo: Give the module a name.
     llvm::Module* module = new llvm::Module("TheModule", theContext);
 
     llvm::Triple triple(llvm::sys::getDefaultTargetTriple());
@@ -220,13 +219,31 @@ llvm::Module* CreateModule()
 	return 0;
     }
 
-    std::string                          FeaturesStr = GetFeatureString();
+    llvm::CodeModel::Model cm;
+    switch (memModel)
+    {
+    case small:
+	cm = llvm::CodeModel::Small;
+	break;
+    case medium:
+	cm = llvm::CodeModel::Medium;
+	break;
+    case large:
+	cm = llvm::CodeModel::Large;
+	break;
+    default:
+	ICE("Unknown memory model value");
+	break;
+    }
+
+    std::string                          featuresStr = GetFeatureString();
     llvm::TargetOptions                  options;
     std::string                          mcpu = llvm::codegen::getMCPU();
     std::unique_ptr<llvm::TargetMachine> tm(
-        target->createTargetMachine(triple, mcpu, FeaturesStr, options, llvm::Reloc::Static));
+        target->createTargetMachine(triple, mcpu, featuresStr, options, llvm::Reloc::Static));
     ICE_IF(!tm, "Could not create TargetMachine");
     const llvm::DataLayout dl = tm->createDataLayout();
     module->setDataLayout(dl);
+    module->setCodeModel(cm);
     return module;
 }

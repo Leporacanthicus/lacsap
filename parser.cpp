@@ -891,7 +891,6 @@ Constants::ConstDecl* Parser::ParseConstEval(const Constants::ConstDecl* lhs, co
     return 0;
 }
 
-// Note: name is not const ref, because we call strlower on it.
 const Constants::ConstDecl* Parser::ParseConstFunction(const std::string& name)
 {
     // Don't even try if the next token to come isn't a left paren.

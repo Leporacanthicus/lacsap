@@ -604,6 +604,7 @@ bool Parser::AddConst(const std::string& name, const Constants::ConstDecl* cd)
 
 Types::TypeDecl* Parser::ParseSimpleType(bool errOnNoType)
 {
+    TRACE();
     std::string name = GetIdentifier(NoExpectConsume);
     if (!name.empty())
     {
@@ -1897,6 +1898,7 @@ Types::RecordDecl* Parser::ParseRecordDecl()
 
 Types::FileDecl* Parser::ParseFileDecl()
 {
+    TRACE();
     AssertToken(Token::File);
     if (Expect(Token::Of, ExpectConsume))
     {
@@ -2099,7 +2101,8 @@ Types::TypeDecl* Parser::ParseType(const std::string& name, Forwarding maybeForw
     {
 	if (!GetEnumValue(GetIdentifier(NoExpectConsume)))
 	{
-	    if (Types::TypeDecl* ty = ParseSimpleType(false))
+	    bool errOnNoType = PeekToken().GetToken() != Token::DotDot;
+	    if (Types::TypeDecl* ty = ParseSimpleType(errOnNoType))
 	    {
 		if (Types::IsSchema(ty) and AcceptToken(Token::LeftParen))
 		{
@@ -3626,7 +3629,7 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
 	    if (!nameStack.FindTopLevel(std::to_string(n)))
 	    {
 		std::cerr << "Label=" << n << " at " << token.Loc() << std::endl;
-		return Error("Can't use label in a different scope than the declaration");
+		return Error(token.Loc(), "Can't use label in a different scope than the declaration");
 	    }
 	    v.push_back(new LabelExprAST(token.Loc(), { { n, n } }, 0));
 	}

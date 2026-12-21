@@ -1,3 +1,4 @@
+// RUN: not %lacsap %s 2>&1 | FileCheck %s
 program p;
 
 type
@@ -12,4 +13,5 @@ const
 
 begin
    c.x := 4;
+// CHECK: [[@LINE-1]]:12: Error: Assigning to a constant
 end.

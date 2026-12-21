@@ -1,3 +1,4 @@
+// RUN: not %lacsap %s 2>&1 | FileCheck %s
 program nonintinit;
 
 const
@@ -8,6 +9,6 @@ type
    indextype   = 1..limit; 
    vector      = array [indextype] of real; 
    UnitVector    = vector[1.0: unity otherwise 0]; 
-
+//CHECK: [[@LINE-1]]:31: Error: Initializer index should be an integral type
 begin
 end.

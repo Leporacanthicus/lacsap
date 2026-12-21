@@ -1,3 +1,4 @@
+// RUN: not %lacsap %s 2>&1 | FileCheck %s
 program q;
 
 type c = class
@@ -11,6 +12,8 @@ begin
 end;
 
 procedure c.p;
+// CHECK: [[@LINE-1]]:11: Error: Duplicate defintion of p
+// Note: Line above is incorrect.
 begin
    writeln("in q");
 end;

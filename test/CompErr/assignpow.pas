@@ -1,3 +1,4 @@
+// RUN: not %lacsap %s 2>&1 | FileCheck %s
 program p;
 
 var
@@ -7,4 +8,5 @@ var
 begin
    a := 100;
    b := a ** 2;
+// CHECK: [[@LINE-1]]:9: Error: Incompatible type in assignment
 end.

@@ -4,5 +4,5 @@ program q;
 var a: array [1..10] of integer;
 begin
    writeln(a[1, 2]);
-   // CHECK: [[@LINE-1]]:20: Error: Too many indices
+// CHECK: [[@LINE-1]]:20: Error: Too many indices
 end.

@@ -210,43 +210,6 @@ bool TimeTestCase::Result()
     return true;
 }
 
-// Class to test compile detection of errors.
-class CompileTimeError : public TestCase
-{
-public:
-    CompileTimeError(const std::string& nm, const std::string& src, const std::string& arg, int flags);
-    bool                Compile(const std::string& options);
-    bool                Result();
-    bool                Run();
-    virtual std::string Dir() { return "CompErr"; }
-};
-
-CompileTimeError::CompileTimeError(const std::string& nm, const std::string& src, const std::string& arg,
-                                   int ff)
-    : TestCase(nm, src, arg, ff)
-{
-}
-
-bool CompileTimeError::Compile(const std::string& options)
-{
-    std::string errname = Dir() + "/" + replace_ext(source, ".pas", ".err");
-    bool        res = TestCase::Compile(options + " 2> " + errname);
-    return !res;
-}
-
-bool CompileTimeError::Run()
-{
-    // We don't run, just say "it's good".
-    return true;
-}
-
-bool CompileTimeError::Result()
-{
-    std::string errname = Dir() + "/" + replace_ext(source, ".pas", ".err");
-    std::string tplname = "expected/" + Dir() + "/" + replace_ext(source, ".pas", ".tpl");
-    return Check(errname, tplname);
-}
-
 TestCase* TestCaseFactory(const std::string& type, const std::string& name, const std::string& source,
                           const std::string& args, int flags)
 {
@@ -258,11 +221,6 @@ TestCase* TestCaseFactory(const std::string& type, const std::string& name, cons
     if (type == "Time")
     {
 	return new TimeTestCase(name, source, args, flags);
-    }
-
-    if (type == "CompErr")
-    {
-	return new CompileTimeError(name, source, args, flags);
     }
 
     assert(type == "Basic");
@@ -495,51 +453,6 @@ TestEntry testCaseList[] = {
     { 0, "Time", "LongCompile", "longcompile.pas", "1000" },
 };
 
-// Keep "negative" tests in a separate category
-TestEntry negativeCaseList[] = { { 0, "CompErr", "Goto err", "goto.pas", "" },
-                                 { 0, "CompErr", "Goto err2", "goto2.pas", "" },
-                                 { 0, "CompErr", "Goto err3", "goto3.pas", "" },
-                                 { 0, "CompErr", "For w. real", "forreal.pas", "" },
-                                 { 0, "CompErr", "For w. ptr", "forptr.pas", "" },
-                                 { 0, "CompErr", "For w. rec", "forrec.pas", "" },
-                                 { 0, "CompErr", "For w. type", "fortype.pas", "" },
-                                 { 0, "CompErr", "Binary Ops", "binops.pas", "" },
-                                 { 0, "CompErr", "Boolean Ops", "boolop.pas", "" },
-                                 { 0, "CompErr", "Case Else", "caseelse.pas", "" },
-                                 { 0, "CompErr", "Const", "const.pas", "" },
-                                 { 0, "CompErr", "Const 2", "const2.pas", "" },
-                                 { 0, "CompErr", "Const 3", "const3.pas", "" },
-                                 { 0, "CompErr", "Crazy", "crazy.pas", "" },
-                                 { 0, "CompErr", "Crazy 2", "crazy2.pas", "" },
-                                 { 0, "CompErr", "DivMod", "divmod.pas", "" },
-                                 { 0, "CompErr", "Duplicate Case Labels", "dupcaselabel.pas", "" },
-                                 { 0, "CompErr", "Packed", "packed.pas", "" },
-                                 { 0, "CompErr", "Wrong args", "wrongargs.pas", "" },
-                                 { 0, "CompErr", "Wrong args 2", "wrongargs2.pas", "" },
-                                 { 0, "CompErr", "Wrong args 3", "wrongargs3.pas", "" },
-                                 { 0, "CompErr", "Wrong args 4", "wrongargs4.pas", "" },
-                                 { LACSAP_ONLY, "CompErr", "Assign to constant", "constassign.pas", "" },
-                                 { LACSAP_ONLY, "CompErr", "Downcast class", "downcast.pas", "" },
-                                 { LACSAP_ONLY, "CompErr", "Duplicate member function Definition",
-                                   "dupmembfunc.pas", "" },
-                                 { 0, "CompErr", "Not Char", "notchar.pas", "" },
-                                 { 0, "CompErr", "Not Real", "notreal.pas", "" },
-                                 { 0, "CompErr", "Bad negate", "badneg.pas", "" },
-                                 { 0, "CompErr", "chr of char", "chrchar.pas", "" },
-                                 { 0, "CompErr", "Odd of char", "oddchar.pas", "" },
-                                 { 0, "CompErr", "Bad if-stmt", "badif.pas", "" },
-                                 { 0, "CompErr", "Bad repeat-stmt", "badwhile.pas", "" },
-                                 { 0, "CompErr", "Bad while-stmt", "badrepeat.pas", "" },
-                                 { 0, "CompErr", "Type where variable expected", "typeasvar.pas", "" },
-                                 { 0, "CompErr", "Precision on integer in write", "writeprecision.pas", "" },
-                                 { 0, "CompErr", "Non-integer index", "non-int-index.pas", "" },
-                                 { 0, "CompErr", "Non-integer index v2", "non-int-index2.pas", "" },
-                                 { 0, "CompErr", "Protected variable", "prot.pas", "" },
-                                 { 0, "CompErr", "Non-integer precision and width", "writewidth.pas", "" },
-                                 { 0, "CompErr", "Assign real to integer via divide", "assigndiv.pas", "" },
-                                 { 0, "CompErr", "Assign real to integer via power", "assignpow.pas", "" },
-                                 { 0, "CompErr", "Array argumen error", "arrargs.pas", "" } };
-
 void runTestCases(const std::vector<TestCase*>& tc, TestResult& res, const std::string& options)
 {
     for (auto t : tc)
@@ -584,7 +497,6 @@ int main(int argc, char** argv)
     };
     std::vector<std::string> others = { "", "-Cr", "-g" };
     int                      flags = 0;
-    int                      negative = false;
 
     for (int i = 1; i < argc; i++)
     {
@@ -594,35 +506,17 @@ int main(int argc, char** argv)
 	    mode = "-O1";
 	    flags |= LACSAP_ONLY;
 	}
-	else if (std::string(argv[i]) == "-N")
-	{
-	    negative = true;
-	}
 	else
 	{
 	    mode = argv[i];
 	}
     }
 
-    if (mode == "full" || !negative)
+    for (auto t : testCaseList)
     {
-	for (auto t : testCaseList)
+	if ((t.flags & flags) == 0)
 	{
-	    if ((t.flags & flags) == 0)
-	    {
-		tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args, t.flags));
-	    }
-	}
-    }
-
-    if (mode == "full" || negative)
-    {
-	for (auto t : negativeCaseList)
-	{
-	    if ((t.flags & flags) == 0)
-	    {
-		tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args, t.flags));
-	    }
+	    tc.push_back(TestCaseFactory(t.type, t.name, t.source, t.args, t.flags));
 	}
     }
 

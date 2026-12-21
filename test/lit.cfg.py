@@ -11,6 +11,9 @@ from lit.llvm import llvm_config
 from lit.llvm.subst import ToolSubst
 from lit.llvm.subst import FindTool
 
+import lit.llvm
+lit.llvm.initialize(lit_config, config)
+
 config.name = "Lacsap"
 
 use_lit_shell = True
@@ -26,6 +29,7 @@ config.lacsap_tools_dir = "../"
 
 config.environment["PATH"] += ":" + config.lacsap_tools_dir
 config.substitutions.append(("%PATH%", config.environment["PATH"]))
+config.environment["FILECHECK_OPTS"] = "--dump-input=fail --dump-input-filter=all"
 
 config.excludes = [
     "Inputs",

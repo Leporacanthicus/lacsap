@@ -1,3 +1,4 @@
+// RUN: not %lacsap %s 2>&1 | FileCheck %s
 program p;
 
 type
@@ -19,4 +20,7 @@ begin
    new(a);
    new(b);
    b := a;
+// CHECK: [[@LINE-1]]:9: Error: Incompatible type in assignment
+   a := b;
+// CHECK-NOT: Error:
 end.

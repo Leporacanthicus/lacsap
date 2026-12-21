@@ -11,8 +11,7 @@ source lacsap/llvmversion
 cd ${Current_Directory}
 
 cd build-llvm
-# cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=/usr/local/llvm -DLLVM_TARGETS_TO_BUILD=X86 ../llvm
-cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=${Current_Directory}/LLVM_Binaries -DLLVM_TARGETS_TO_BUILD=X86 ../llvm
+cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=${Current_Directory}/LLVM_Binaries -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_INSTALL_UTILS=ON ../llvm
 make -i -k -j ${Jobs}
 make -i -k check-llvm
 make -i -k install

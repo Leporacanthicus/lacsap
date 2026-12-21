@@ -20,6 +20,7 @@ fulltests: testrunner
 fasttests: testrunner
 	./testrunner -O1
 	./testrunner -N -O1
+	lit CompErr/arr.pas	# For now.
 
 debugtests: testrunner
 	./testrunner -g

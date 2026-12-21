@@ -19,16 +19,23 @@ automatically mark the file as executable.
 This file tries to describe the minimal steps required to build the
 `lacsap` Pascal compiler. In many cases, "you may also want to ..."
 examples are provided to give suggestions of things that may help your
-development process, even if it's not necessary. 
+development process, even if it's not necessary.
 
 ### Prerequisites
 
 You will need the development tools to build llvm. That includes
 `cmake` build system, `git` version control, `gcc` or `clang` with
-C++11 support, including the C and C++ standard libraries as well as
+C++17 support, including the C and C++ standard libraries as well as
 `libdl`	(dynamic library handling), `libz` (compression), `libtinfo`
 (terminal information, used to determine if colours are supported) and
 `libpthread` (threading library).
+
+As of December 2026, tests are being moved to use LLVM's `lit` test
+runner, rather than the C++ testrunner.cpp. This means `lacsap`
+developers also need to install this tool, using something like `pipx
+install lit` - and add the relevant path. This step is not included in
+the `build.sh` script.
+
 
 ### Fetch the latest lacsap compiler
 
@@ -69,7 +76,8 @@ Now, you need to run `cmake` in a new directory to build `llvm`:
 
      mkdir build-llvm 
      cd build-llvm
-     cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=/usr/local/llvm -DLLVM_TARGETS_TO_BUILD=X86 ../llvm
+     cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=/usr/local/llvm \
+     -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_INSTALL_UTILS=on ../llvm
 
 Note that the `cmake` command above describes where `llvm` will be
 installed - in this case `/usr/local/llvm`. You can change this - it
@@ -92,9 +100,10 @@ and fairly light load otherwise. Too large a value will cause
 swapping, and actually slow down the process. 
 
 This will take a little while. On a decent desktop machine compiling a
-debug build of llvm takes 10-20 minutes, so now is probably a good
-time to go get a cup of coffee, walk the dog, feed the fish, browse
-the web, [fight with swords on office chairs][2] or all of the above.
+debug build of llvm takes 10-20 minutes or longer, so now is probably
+a good time to go get a cup of coffee, walk the dog, feed the fish,
+browse the web, [fight with swords on office chairs][2] or all of the
+above.
 
 Hopefully nothing goes wrong with the compilation - if it does, it's
 probably because some pre-requisite component isn't installed. Check
@@ -146,8 +155,7 @@ Extra options:
 
 Optionally, you could build with my favoured C++ compiler `clang` instead:
 
-     make 
-
+     make
 
 [1] http://llvm.org/docs/CMake.html
 [2] https://xkcd.com/303/

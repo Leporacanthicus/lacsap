@@ -432,30 +432,52 @@ void TypeCheckVisitor::Check<BinaryExprAST>(BinaryExprAST* b)
 	    {
 		ty = Types::Get<Types::BoolDecl>();
 	    }
-	    if (!IsIntegral(lty) || !IsIntegral(rty))
-	    {
-		Error(b, "Expression must be integral types on both sides");
-	    }
 	    if (llvm::isa<Types::CharDecl>(lty) || llvm::isa<Types::CharDecl>(rty))
 	    {
 		Error(b, "Types for binary operation should not be CHARACTER");
+	    }
+	    else if (!IsIntegral(lty) || !IsIntegral(rty))
+	    {
+		Error(b, "Expression must be integral types on both sides");
+	    }
+	    break;
+
+	case Token::Shr:
+	case Token::Shl:
+	    if (llvm::isa<Types::CharDecl>(lty) || llvm::isa<Types::CharDecl>(rty))
+	    {
+		Error(b, "Types for binary operation should not be CHARACTER");
+	    }
+	    else if (!IsIntegral(lty) || !IsIntegral(rty))
+	    {
+		Error(b, "Expression must be integral types on both sides");
 	    }
 	    break;
 
 	case Token::Minus:
 	case Token::Multiply:
 	case Token::Plus:
-	    if (!IsNumeric(lty) || !IsNumeric(rty))
-	    {
-		Error(b, "Expression must be numeric types on both sides");
-	    }
 	    if (llvm::isa<Types::CharDecl>(lty) || llvm::isa<Types::CharDecl>(rty))
 	    {
 		Error(b, "Types for binary operation should not be CHARACTER");
 	    }
+	    else if (!IsNumeric(lty) || !IsNumeric(rty))
+	    {
+		Error(b, "Expression must be numeric types on both sides");
+	    }
+	    break;
+
+	case Token::Equal:
+	case Token::LessOrEqual:
+	case Token::LessThan:
+	case Token::GreaterOrEqual:
+	case Token::GreaterThan:
+	case Token::NotEqual:
+	    // No checking here, we just need compatible types as per below.
 	    break;
 
 	default:
+	    ICE("Unexpected binary operation");
 	    break;
 	}
 	if (!ty)

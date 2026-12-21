@@ -62,7 +62,7 @@ public:
     // Token handling functions
     const Token&     CurrentToken() const;
     void             NextToken(const char* file, int line);
-    Token::TokenType PeekToken(const char* file, int line);
+    const Token&     PeekToken(const char* file, int line);
     void             SkipPast(const std::vector<Token::TokenType>& ttList);
     void             SkipPast(Token::TokenType tt) { SkipPast(std::vector<Token::TokenType>{ tt }); }
 
@@ -191,17 +191,17 @@ public:
     std::vector<VarDef> CalculateUsedVars(FunctionAST* fn, const std::vector<const NamedObject*>& varsUsed,
                                           const Stack<const NamedObject*>& nameStack);
 
-    void PrintError(const char* file, int line, const Token& t, const std::string& msg);
+    void PrintError(const char* file, int line, const Location& loc, const std::string& msg);
     template<typename T = std::nullptr_t>
-    T Error(const char* file, int line, const Token& t, const std::string& msg)
+    T Error(const char* file, int line, const Location& loc, const std::string& msg)
     {
-	PrintError(file, line, t, msg);
+	PrintError(file, line, loc, msg);
 	return T{};
     }
     template<typename T = std::nullptr_t>
     T Error(const char* file, int line, const std::string& msg)
     {
-	PrintError(file, line, CurrentToken(), msg);
+	PrintError(file, line, CurrentToken().Loc(), msg);
 	return T{};
     }
 
@@ -277,10 +277,8 @@ public:
     AllowEmpty     allowEmpty;
 };
 
-void Parser::PrintError(const char* file, int line, const Token& t, const std::string& msg)
+void Parser::PrintError(const char* file, int line, const Location& loc, const std::string& msg)
 {
-    const Location& loc = t.Loc();
-
     if (verbosity)
     {
 	std::cerr << file << ": " << line << ": Error Message" << std::endl;
@@ -326,11 +324,11 @@ void Parser::NextToken(const char* file, int line)
     }
 }
 
-Token::TokenType Parser::PeekToken(const char* file, int line)
+const Token& Parser::PeekToken(const char* file, int line)
 {
     if (nextTokenValid)
     {
-	return nextToken.GetToken();
+	return nextToken;
     }
 
     nextTokenValid = true;
@@ -342,7 +340,7 @@ Token::TokenType Parser::PeekToken(const char* file, int line)
 	std::cerr << file << ": " << line << ": ";
 	nextToken.dump(std::cerr);
     }
-    return nextToken.GetToken();
+    return nextToken;
 }
 
 std::string Parser::GetIdentifier(const char* file, int line, ExpectConsuming consumption)
@@ -570,7 +568,7 @@ ExprAST* Parser::ParseGoto()
 	    err = "Label and GOTO need to be declared in the same scope";
 	}
 	SkipPast(Token::Semicolon);
-	return Error(t, err);
+	return Error(t.Loc(), err);
     }
     return 0;
 }
@@ -740,7 +738,7 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 	    return new Types::RangeDecl(new Types::Range(start, end), type);
 	}
     }
-    if (Expect(Token::Identifier, NoExpectConsume) && PeekToken() == Token::DotDot)
+    if (Expect(Token::Identifier, NoExpectConsume) && PeekToken().GetToken() == Token::DotDot)
     {
 	std::string lowName = GetIdentifier(ExpectConsume);
 	if (!Expect(Token::DotDot, ExpectConsume) || !Expect(Token::Identifier, NoExpectConsume))
@@ -894,7 +892,7 @@ Constants::ConstDecl* Parser::ParseConstEval(const Constants::ConstDecl* lhs, co
 const Constants::ConstDecl* Parser::ParseConstFunction(const std::string& name)
 {
     // Don't even try if the next token to come isn't a left paren.
-    if (PeekToken() != Token::LeftParen)
+    if (PeekToken().GetToken() != Token::LeftParen)
     {
 	return 0;
     }
@@ -1585,7 +1583,7 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
 {
     std::vector<Types::FieldDecl*> variants;
     std::string                    marker = GetIdentifier(NoExpectConsume);
-    if (!marker.empty() && PeekToken() == Token::Colon)
+    if (!marker.empty() && PeekToken().GetToken() == Token::Colon)
     {
 	AssertToken(Token::Identifier);
 	AssertToken(Token::Colon);
@@ -1840,7 +1838,7 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 			}
 			bool isStatic = false;
 			if (isClass && CurrentToken().GetToken() == Token::Semicolon &&
-			    PeekToken() == Token::Static)
+			    PeekToken().GetToken() == Token::Static)
 			{
 			    isStatic = true;
 			    AssertToken(Token::Semicolon);
@@ -2683,7 +2681,7 @@ bool Parser::IsCall(const NamedObject* def)
     Types::TypeDecl* type = def->Type();
     if (llvm::isa<Types::FuncPtrDecl>(type))
     {
-	if (CurrentToken().GetToken() == Token::Equal && PeekToken() == Token::At)
+	if (CurrentToken().GetToken() == Token::Equal && PeekToken().GetToken() == Token::At)
 	{
 	    return false;
 	}
@@ -3619,7 +3617,7 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
     {
 	// Superfluous semicolons are discarded here
 	AcceptToken(Token::Semicolon);
-	if (CurrentToken().GetToken() == Token::Integer && PeekToken() == Token::Colon)
+	if (CurrentToken().GetToken() == Token::Integer && PeekToken().GetToken() == Token::Colon)
 	{
 	    Token token = CurrentToken();
 	    AcceptToken(Token::Integer);
@@ -3653,6 +3651,7 @@ FunctionAST* Parser::ParseFunction(int level)
 {
     TRACE();
 
+    Location      loc = PeekToken().Loc();
     PrototypeAST* proto = ParsePrototype(NamePolicy::Named);
     if (!proto || !Expect(Token::Semicolon, ExpectConsume))
     {
@@ -3660,7 +3659,6 @@ FunctionAST* Parser::ParseFunction(int level)
 	return 0;
     }
 
-    const Location&    loc = CurrentToken().Loc();
     const std::string& name = proto->Name();
     NamedObject*       nmObj = 0;
 
@@ -3720,7 +3718,7 @@ FunctionAST* Parser::ParseFunction(int level)
     // We're not in a forward declaration.
     if (proto->Function())
     {
-	return Error("Duplicate defintion of " + proto->Name());
+	return Error(loc, "Duplicate defintion of " + proto->Name());
     }
 
     NameWrapper wrapper(nameStack);

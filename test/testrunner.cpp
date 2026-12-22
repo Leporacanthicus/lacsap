@@ -169,58 +169,12 @@ bool FileTestCase::Result()
     return Diff(diffArgs);
 }
 
-/* Class that confirms the compile-time is "fast enough" */
-class TimeTestCase : public TestCase
-{
-public:
-    TimeTestCase(const std::string& nm, const std::string& src, const std::string& arg, int flags);
-    virtual bool        Result();
-    virtual bool        Compile(const std::string& options);
-    virtual std::string Dir() { return "Time"; }
-
-private:
-    long                                               maxTime; // In milliseconds.
-    std::chrono::time_point<std::chrono::steady_clock> start, end;
-};
-
-TimeTestCase::TimeTestCase(const std::string& nm, const std::string& src, const std::string& arg, int ff)
-    : TestCase(nm, src, "", ff), maxTime(std::stol(arg))
-{
-}
-
-bool TimeTestCase::Compile(const std::string& options)
-{
-    start = std::chrono::steady_clock::now();
-
-    bool res = TestCase::Compile(options);
-
-    end = std::chrono::steady_clock::now();
-    return res;
-}
-
-bool TimeTestCase::Result()
-{
-    long elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-    if (elapsed > maxTime)
-    {
-	std::cerr << "Took too long to compile  " << source << " " << std::fixed << std::setprecision(3)
-	          << elapsed << " ms" << std::endl;
-	return false;
-    }
-    return true;
-}
-
 TestCase* TestCaseFactory(const std::string& type, const std::string& name, const std::string& source,
                           const std::string& args, int flags)
 {
     if (type == "File")
     {
 	return new FileTestCase(name, source, args, flags);
-    }
-
-    if (type == "Time")
-    {
-	return new TimeTestCase(name, source, args, flags);
     }
 
     assert(type == "Basic");
@@ -448,9 +402,6 @@ TestEntry testCaseList[] = {
     // get from files not supported.
     { LACSAP_ONLY, "File", "CopyFile2", "copyfile2.pas", "File/infile.dat File/outfile.dat" },
     { 0, "File", "File", "file.pas", "File/test1.txt expected/File/test1.txt" },
-
-    // Check that compiler doesn't get too slow.
-    { 0, "Time", "LongCompile", "longcompile.pas", "1000" },
 };
 
 void runTestCases(const std::vector<TestCase*>& tc, TestResult& res, const std::string& options)

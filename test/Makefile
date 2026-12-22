@@ -14,15 +14,25 @@ SOURCES = $(patsubst %.o,%.cpp,${OBJECTS})
 testrunner: ${OBJECTS}
 	${LD} ${LDFLAGS} -o $@ ${OBJECTS}
 
-fulltests: testrunner
+.phony: fulltests
+fulltests: testrunner negative-tests time-tests
 	./testrunner
 
-fasttests: testrunner
+.phony: fasttests
+fasttests: testrunner negative-tests time-tests
 	./testrunner -O1
-	lit CompErr
 
+.phony: debugtests
 debugtests: testrunner
 	./testrunner -g
+
+.phony: negative-tests
+negative-tests:
+	lit CompErr
+
+.phony: time-tests
+time-tests:
+	lit Time
 
 clean:
 	rm -f ${OBJECTS}

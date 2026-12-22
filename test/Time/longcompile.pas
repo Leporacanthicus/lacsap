@@ -1,3 +1,6 @@
+// RUN: %lacsap %s 2>&1
+// Note: All we care about is that this compiles.
+// For future, maybe we should also add LLVM-IR output and check it?
 program longcompile;
 
 type

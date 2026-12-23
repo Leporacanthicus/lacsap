@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} && diff %S/infile.dat %S/outfile.dat
 program copyfile2;
 
 type

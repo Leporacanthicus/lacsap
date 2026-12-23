@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} && diff %S/test1.txt %S/expected_test1.txt
 program filetest;
 
 var

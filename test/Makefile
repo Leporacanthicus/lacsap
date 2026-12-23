@@ -16,6 +16,3 @@ negative-tests:
 .phony: time-tests
 time-tests:
 	lit Time
-
-clean:
-	rm -f ${OBJECTS}

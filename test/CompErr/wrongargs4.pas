@@ -17,3 +17,5 @@ end;
 begin
    p(f);
 end.
+// CHECK-NOT: Error:
+

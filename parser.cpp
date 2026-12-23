@@ -63,6 +63,8 @@ public:
     const Token&     CurrentToken() const;
     void             NextToken(const char* file, int line);
     const Token&     PeekToken(const char* file, int line);
+    void             SkipTo(const std::vector<Token::TokenType>& ttList);
+    void             SkipTo(Token::TokenType tt) { SkipTo(std::vector<Token::TokenType>{ tt }); }
     void             SkipPast(const std::vector<Token::TokenType>& ttList);
     void             SkipPast(Token::TokenType tt) { SkipPast(std::vector<Token::TokenType>{ tt }); }
 
@@ -363,7 +365,7 @@ bool Parser::Expect(Token::TokenType type, ExpectConsuming consumption, const ch
     {
 	Token t(type);
 	return Error<bool>(file, line,
-	                   "Expected '" + t.TypeStr() + "', got '" + CurrentToken().TypeStr() + "'.");
+	                   "Expected '" + t.TypeStr() + "', got '" + CurrentToken().TypeStr() + "'");
     }
     if (consumption == ExpectConsume)
     {
@@ -422,18 +424,28 @@ bool Parser::AcceptToken(Token::TokenType type, const char* file, int line)
 #define Error(a, ...) Error(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
 #define ErrorT(T, a, ...) Error<T>(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
 
-void Parser::SkipPast(const std::vector<Token::TokenType>& ttList)
+void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
 {
     bool done = false;
     do
     {
 	Token::TokenType t = CurrentToken().GetToken();
-	NextToken();
+
 	if (std::find(ttList.begin(), ttList.end(), t) != ttList.end())
 	{
 	    done = true;
 	}
+	else
+	{
+	    NextToken();
+	}
     } while (!done);
+}
+
+void Parser::SkipPast(const std::vector<Token::TokenType>& ttList)
+{
+    SkipTo(ttList);
+    NextToken();
 }
 
 Types::TypeDecl* Parser::GetTypeDecl(const std::string& name)
@@ -564,10 +576,9 @@ ExprAST* Parser::ParseGoto()
 	std::string err = "Label not defined";
 	if (nameStack.Find(std::to_string(n)))
 	{
-
 	    err = "Label and GOTO need to be declared in the same scope";
 	}
-	SkipPast(Token::Semicolon);
+	SkipTo(Token::Semicolon);
 	return Error(t.Loc(), err);
     }
     return 0;
@@ -1907,6 +1918,7 @@ Types::FileDecl* Parser::ParseFileDecl()
 	    return new Types::FileDecl(type);
 	}
     }
+    SkipTo(Token::Semicolon);
     return 0;
 }
 
@@ -2733,7 +2745,9 @@ bool Parser::ParseArgs(const NamedObject* def, std::vector<ExprAST*>& args)
 		auto& funcArgs = proto->Args();
 		if (argNo >= funcArgs.size())
 		{
-		    return ErrorT(bool, "Too many arguments");
+		    Location loc = CurrentToken().Loc();
+		    SkipPast(Token::RightParen);
+		    return ErrorT(bool, loc, "Too many arguments");
 		}
 		isFuncArg = llvm::isa<Types::FuncPtrDecl>(funcArgs[argNo].Type());
 	    }
@@ -3428,7 +3442,7 @@ PrototypeAST* Parser::ParsePrototype(Parser::NamePolicy nmPolicy)
 		    }
 		    if (!membfunc)
 		    {
-			return Error("Member function '" + m + "' not found in '" + funcName + "'.");
+			return Error("Member function '" + m + "' not found in '" + funcName + "'");
 		    }
 		    funcName = membfunc->LongName();
 
@@ -3629,6 +3643,7 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
 	    if (!nameStack.FindTopLevel(std::to_string(n)))
 	    {
 		std::cerr << "Label=" << n << " at " << token.Loc() << std::endl;
+		SkipPast(Token::End);
 		return Error(token.Loc(), "Can't use label in a different scope than the declaration");
 	    }
 	    v.push_back(new LabelExprAST(token.Loc(), { { n, n } }, 0));
@@ -3638,11 +3653,13 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
 	    v.push_back(ast);
 	    if (!ExpectSemicolonOrEnd())
 	    {
+		SkipPast(Token::End);
 		return 0;
 	    }
 	}
 	else
 	{
+	    SkipPast(Token::End);
 	    return 0;
 	}
 	endLoc = CurrentToken().Loc();
@@ -3689,7 +3706,7 @@ FunctionAST* Parser::ParseFunction(int level)
 	    int elem = cd->MembFunc(shortname);
 	    if (elem < 0)
 	    {
-		return Error("Name '" + shortname + "' doesn't appear to be a member function...");
+		return Error("Name '" + shortname + "' doesn't appear to be a member function");
 	    }
 	    nmObj = new MembFuncDef(shortname, elem, proto->BaseObj());
 	}
@@ -3743,18 +3760,18 @@ FunctionAST* Parser::ParseFunction(int level)
     {
 	if (!nameStack.Add(&v))
 	{
-	    return Error("Duplicate name '" + v.Name() + "'.");
+	    return Error("Duplicate name '" + v.Name() + "'");
 	}
 	if (auto dty = llvm::dyn_cast<Types::DynArrayDecl>(v.Type()))
 	{
 	    Types::DynRangeDecl* dr = dty->Range();
 	    if (!nameStack.Add(new VarDef(dr->LowName(), dr->SubType())))
 	    {
-		return Error("Duplicate name '" + dr->LowName() + "'.");
+		return Error("Duplicate name '" + dr->LowName() + "'");
 	    }
 	    if (!nameStack.Add(new VarDef(dr->HighName(), dr->SubType())))
 	    {
-		return Error("Duplicate name '" + dr->HighName() + "'.");
+		return Error("Duplicate name '" + dr->HighName() + "'");
 	    }
 	}
     }
@@ -4405,7 +4422,7 @@ ExprAST* Parser::ParseRead()
     {
 	if (kind != ReadAST::ReadKind::ReadLn)
 	{
-	    return Error("Read must have arguments.");
+	    return Error("Read must have arguments");
 	}
 	src = GetInput(loc);
     }
@@ -4743,6 +4760,11 @@ ExprAST* Parser::ParseUnit(ParserType type)
 		return 0;
 	    }
 	    finished = true;
+	    break;
+
+	    // In case we end up here with a "spare" semicolon, don't error out.
+	case Token::Semicolon:
+	    NextToken();
 	    break;
 
 	default:

@@ -11,3 +11,4 @@ begin
    f(1, 2, 3);
 //CHECK: [[@LINE-1]]:13: Error: Too many arguments
 end.
+//CHECK-NOT: Error:

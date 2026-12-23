@@ -4416,13 +4416,14 @@ ExprAST* Parser::ParseRead()
 
     NextToken();
 
+    const Location        argLoc = CurrentToken().Loc();
     std::vector<ExprAST*> args;
     AddressableAST*       src = 0;
     if (IsSemicolonOrEnd())
     {
 	if (kind != ReadAST::ReadKind::ReadLn)
 	{
-	    return Error("Read must have arguments");
+	    return Error(argLoc, "Read must have arguments");
 	}
 	src = GetInput(loc);
     }
@@ -4437,6 +4438,10 @@ ExprAST* Parser::ParseRead()
 	else
 	{
 	    return 0;
+	}
+	if (kind != ReadAST::ReadKind::ReadLn && args.size() == 0)
+	{
+	    return Error(argLoc, "Read must have arguments");
 	}
     }
     return new ReadAST(loc, src, args, kind);

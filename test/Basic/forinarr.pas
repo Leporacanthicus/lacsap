@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program xx;
 
 type
@@ -17,6 +18,8 @@ var
 
 begin
    for i in c do
-      writeln(i.x, i.y);
+      writeln(i.x, ' ', i.y:8:4);
 end.
-   
+// CHECK: 1 2.5000
+// CHECK: 2 3.0000
+// CHECK: 3 3.5000

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program i;
 
 procedure p; inline;
@@ -16,3 +17,5 @@ begin
    writeln('f=', f:3);
 end.
    
+// CHECK: p
+// CHECK-NEXT: f= 17

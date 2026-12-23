@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program obj;
 
 type
@@ -69,5 +70,18 @@ begin
 
    o.i := 18;
    o.r;
-   writeln('o.i', o.i);
+   writeln('o.i:', o.i);
 end.
+// CHECK: m.i:42
+// CHECK: Member: p
+// CHECK: m.i:89
+// CHECK: Member: q
+// CHECK: m.i:34
+// CHECK: m.s:foo
+// CHECK: m.f:68
+// CHECK: n.i:89
+// CHECK: n.j:92
+// CHECK: n.s:Blah
+// CHECK: Member: r
+// CHECK: o.i:18
+

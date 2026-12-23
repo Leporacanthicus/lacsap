@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program as;
 
 var
@@ -22,3 +23,7 @@ begin
    a[2..3] := "no";
    proc(a);
 end.
+// CHECK: abcde
+// CHECK: bcd
+// CHECK: ab
+// CHECK: anode

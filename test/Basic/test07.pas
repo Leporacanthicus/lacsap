@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program cmp;
 begin
 	writeln(2 = 2);
@@ -37,3 +38,32 @@ begin
         writeln;
 
 end.
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE

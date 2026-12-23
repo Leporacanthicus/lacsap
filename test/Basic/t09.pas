@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 { FLAG --field-widths=10 }
 
 { Borrowed from the Gnu Pascal Tests }
@@ -21,3 +22,6 @@ begin
         a := sneaky(z) * sneaky(10);
         writeln(a:10, z:10);
 end.
+// CHECK: 100 0
+// CHECK: 0 0
+// CHECK: 10000 -10

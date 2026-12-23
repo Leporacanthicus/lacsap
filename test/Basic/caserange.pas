@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 var
@@ -15,3 +16,19 @@ begin
       end;
    end;
 end.
+// CHECK: 1: A bit too small
+// CHECK: 2: A bit too small
+// CHECK: 3: A bit too small
+// CHECK: 4: A bit too small
+// CHECK: 5: A bit too small
+// CHECK: 6: A bit too small
+// CHECK: 7: About right
+// CHECK: 8: About right
+// CHECK: 9: A bit too large
+// CHECK: 10: A bit too large
+// CHECK: 11: A bit too large
+// CHECK: 12: A bit too large
+// CHECK: 13: Way off
+// CHECK: 14: Way off
+
+

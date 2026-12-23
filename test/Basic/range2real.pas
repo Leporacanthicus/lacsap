@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program range2real;
 
 type
@@ -16,3 +17,4 @@ begin
    v := 12;
    p(v + 1.25);
 end.
+// CHECK: 13.25

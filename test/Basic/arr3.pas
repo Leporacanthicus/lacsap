@@ -1,3 +1,4 @@
+// RUN: %lacsap %s 2>&1 && ./%{s:stem} | FileCheck %s
 program q;
 
 var
@@ -18,3 +19,5 @@ begin
    writeln(a[6, 2][3, 4]);
    writeln(b[6, 2, 3, 4]);
 end.
+// CHECK: 144
+// CHECK: 168

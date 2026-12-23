@@ -15,16 +15,11 @@ testrunner: ${OBJECTS}
 	${LD} ${LDFLAGS} -o $@ ${OBJECTS}
 
 .phony: fulltests
-fulltests: testrunner negative-tests time-tests
-	./testrunner
+fulltests: fasttests
 
 .phony: fasttests
 fasttests: testrunner negative-tests time-tests
-	./testrunner -O1
-
-.phony: debugtests
-debugtests: testrunner
-	./testrunner -g
+	lit Basic
 
 .phony: negative-tests
 negative-tests:

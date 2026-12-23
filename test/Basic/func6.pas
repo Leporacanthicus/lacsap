@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 type s2 = string(2);
@@ -19,3 +20,5 @@ end;
 begin
    writeln(a);
 end.
+// CHECK: b
+// CHECK: ok

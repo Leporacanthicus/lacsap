@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program fr;
 
 var
@@ -5,5 +6,6 @@ var
 
 begin
    r := 7.125;
-   writeln(frac(r));
+   writeln(frac(r):5:3);
 end.
+// CHECK: 0.125

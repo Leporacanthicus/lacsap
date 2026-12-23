@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program v;
 
 type
@@ -28,4 +29,8 @@ begin
    writeln("r=", r);
    writeln("b=", b);
 end.
-
+// CHECK: v=2
+// CHECK: A a b c d x 
+// CHECK: i=42
+// CHECK: r= 4.200000E+01
+// CHECK: b=TRUE

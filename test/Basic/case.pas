@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program testcases;
 
 type
@@ -44,3 +45,23 @@ begin
    for d := monday to sunday do
       weekdays(d);
 end.   
+// CHECK: unknown
+// CHECK: zero
+// CHECK: one
+// CHECK: two
+// CHECK: three
+// CHECK: four
+// CHECK: five
+// CHECK: six
+// CHECK: seven
+// CHECK: eight
+// CHECK: nine
+// CHECK: unknown
+// CHECK: unknown
+// CHECK: Monday
+// CHECK: Tuesday
+// CHECK: Wednesday
+// CHECK: Thursday
+// CHECK: Friday
+// CHECK: Saturday
+// CHECK: Sunday

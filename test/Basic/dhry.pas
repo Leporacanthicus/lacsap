@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in | FileCheck %s
 (*
  ****************************************************************************
  *
@@ -815,3 +816,48 @@ begin (* main program, corresponds to procedures        *)
   writeln;
   
 end.
+// CHECK: Dhrystone Benchmark, Version 2.1 (Language: Pascal)
+// CHECK: Please give the number of runs through the benchmark: 
+// CHECK: Execution starts, 1000000 runs through Dhrystone
+// CHECK: Execution ends
+// CHECK: Final values of the variables used in the benchmark:
+// CHECK: IntGlob:                          5
+// CHECK:         should be:                5
+// CHECK: BoolGlob:                      TRUE
+// CHECK:         should be:             TRUE
+// CHECK: Char1Glob:                        A
+// CHECK:         should be:                A
+// CHECK: Char2Glob:                        B
+// CHECK:         should be:                B
+// CHECK: Array1Glob [8]:                   7
+// CHECK:         should be:                7
+// CHECK: Array2Glob [8,7]:             1000010
+// CHECK:         should be:                NumberOfRuns + 10
+// CHECK: PointerGlob^.Discr:               0
+// CHECK:         should be:                0
+// CHECK: PointerGlob^.EnumComp:            2
+// CHECK:         should be:                2
+// CHECK: PointerGlob^.IntComp  :          17
+// CHECK:         should be:               17
+// CHECK: PointerGlob^.StringComp:     DHRYSTONE PROGRAM, SOME STRING
+// CHECK:         should be:           DHRYSTONE PROGRAM, SOME STRING
+// CHECK: NextPointerGlob^.Discr:           0
+// CHECK:         should be:                0
+// CHECK: NextPointerGlob^.EnumComp:        1
+// CHECK:         should be:                1
+// CHECK: NextPointerGlob^.IntComp:        18
+// CHECK:         should be:               18
+// CHECK: NextPointerGlob^.StringComp: DHRYSTONE PROGRAM, SOME STRING
+// CHECK:         should be:           DHRYSTONE PROGRAM, SOME STRING
+// CHECK: Int1Glob:                         5
+// CHECK:         should be:                5
+// CHECK: Int2Glob:                        13
+// CHECK:         should be:               13
+// CHECK: Int3Glob:                         7
+// CHECK:         should be:                7
+// CHECK: EnumGlob:                         1
+// CHECK:         should be:                1
+// CHECK: String1Glob:                 DHRYSTONE PROGRAM, 1'ST STRING
+// CHECK:         should be:           DHRYSTONE PROGRAM, 1'ST STRING
+// CHECK: String2Glob:                 DHRYSTONE PROGRAM, 2'ND STRING
+// CHECK:         should be:           DHRYSTONE PROGRAM, 2'ND STRING

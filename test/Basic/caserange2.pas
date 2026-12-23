@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program caserange;
 
 var
@@ -24,4 +25,18 @@ begin
 	otherwise Writeln("Don't know");
       end;
 end.
-	
+// CHECK: One thousand: 1001
+// CHECK: Two thousand: 2002
+// CHECK: Three thousand: 3003
+// CHECK: Four thousand: 4004
+// CHECK: Five thousand: 5005
+// CHECK: Six thousand: 6006
+// CHECK: Seven thousand: 7007
+// CHECK: Eight thousand: 8008
+// CHECK: Nine thousand: 9009
+// CHECK: Ten thousand: 10010
+// CHECK: Eleven thousand: 11011
+// CHECK: Twelve thousand: 12012
+// CHECK: Thirteen thousand: 13013
+// CHECK: Fourteen thousand: 14014
+// CHECK: Fifteen thousand: 15015

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in | FileCheck %s
 program heapsort;
 
 type
@@ -73,3 +74,5 @@ begin
     
     diagnose(n,v,msg);
 end.
+// CHECK: Heapsort did it's job well. All numbers are well sorted
+

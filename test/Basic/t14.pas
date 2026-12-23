@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program rec(output);
 type
         alfa = packed array[1..10] of char;
@@ -41,3 +42,5 @@ begin
         p^.indepdt := true;
         WriteLn ('OK')
 end.
+// CHECK: OK
+    

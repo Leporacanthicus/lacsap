@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program we;
 
 type
@@ -16,3 +17,17 @@ begin
    for c := Green to Magenta do
       writeln(c);
 end.
+// CHECK: Monday
+// CHECK: Tuesday
+// CHECK: Wednesday
+// CHECK: Thursday
+// CHECK: Friday
+// CHECK: Saturday
+// CHECK: Sunday
+// CHECK: Monday Friday Saturday
+// CHECK: Green
+// CHECK: Blue
+// CHECK: Black
+// CHECK: Yellow
+// CHECK: Cyan
+// CHECK: Magenta

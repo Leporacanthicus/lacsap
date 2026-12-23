@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program recpass;
 
 (* Record passing, assignment of records, etc *)
@@ -33,3 +34,4 @@ begin
    e := test2(d);
    writeln('x=', e.x:1, ' y=', e.y:3:1, ' z=',e.z);
 end.
+// CHECK: x=4 y=10.2 z=TRUE

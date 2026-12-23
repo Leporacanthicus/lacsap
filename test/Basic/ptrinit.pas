@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program pi;
 
 type
@@ -12,3 +13,4 @@ begin
    else
       writeln('Not NIL');
 end.
+// CHECK: Is NIL

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program b;
 
 var
@@ -9,7 +10,8 @@ begin
    m.Name := "myfile.txt";
    Bind(t, m);
    if Binding(t).Bound then
-      writeln("success")
+      writeln("Success")
    else
       writeln("Failed");
 end.
+// CHECK: Failed

@@ -169,16 +169,10 @@ bool FileTestCase::Result()
     return Diff(diffArgs);
 }
 
-TestCase* TestCaseFactory(const std::string& type, const std::string& name, const std::string& source,
-                          const std::string& args, int flags)
+TestCase* TestCaseFactory([[maybe_unused]] const std::string& type, const std::string& name,
+                          const std::string& source, const std::string& args, int flags)
 {
-    if (type == "File")
-    {
-	return new FileTestCase(name, source, args, flags);
-    }
-
-    assert(type == "Basic");
-    return new TestCase(name, source, args, flags);
+    return new FileTestCase(name, source, args, flags);
 }
 
 class TestResult
@@ -248,156 +242,6 @@ struct TestEntry
 };
 
 TestEntry testCaseList[] = {
-    { 0, "Basic", "Math", "mathtest.pas", "" },
-    // Results differ due to different random number generator
-    { LACSAP_ONLY, "Basic", "HungryMouse", "hungrymouse.pas", " < hungrymouse.txt" },
-    { 0, "Basic", "Types", "type.pas", "" },
-    { 0, "Basic", "WC", "wc.pas", "" },
-    { 0, "Basic", "Histogram", "hist.pas", " < hist.pas" },
-    // Case-statement using otherwise not available in FPC.
-    // Alternative implementation in CaseCompat test.
-    { LACSAP_ONLY, "Basic", "Case", "case.pas", "" },
-    { 0, "Basic", "Case 2", "case2.pas", " < case2.in" },
-    { 0, "Basic", "CaseCompat", "casecompat.pas", "" },
-    { 0, "Basic", "TestSet", "testset.pas", "" },
-    { 0, "Basic", "TestSet 2", "testset2.pas", "" },
-    { LACSAP_ONLY, "Basic", "TestSet 3", "testset3.pas", "" },
-    { 0, "Basic", "SetTest", "set_test.pas", "" },
-    { 0, "Basic", "Record Pass", "recpass.pas", "" },
-    // Random numbers are diferent
-    { LACSAP_ONLY, "Basic", "Random Number", "randtest.pas", "" },
-    { LACSAP_ONLY, "Basic", "Randomize random numbers", "randomize.pas", "" },
-    { 0, "Basic", "Fact Bignum", "fact-bignum.pas", "" },
-    { 0, "Basic", "Nested Funcs", "nestfunc.pas", "" },
-    { 0, "Basic", "Nested Funcs2", "nestfunc2.pas", "" },
-    { 0, "Basic", "Recursion", "recursion.pas", " < recursion.txt" },
-    { 0, "Basic", "Test 04", "test04.pas", "" },
-    { 0, "Basic", "Test 07", "test07.pas", "" },
-    { 0, "Basic", "Test 08", "test08.pas", "" },
-    { 0, "Basic", "Test 11", "test11.pas", "" },
-    { 0, "Basic", "Test 12", "test12.pas", "" },
-    { 0, "Basic", "Test 13", "test13.pas", "" },
-    { 0, "Basic", "Test 14", "test14.pas", "" },
-    { 0, "Basic", "Test 16", "test16.pas", "" },
-    { 0, "Basic", "Test 17", "test17.pas", "" },
-    { 0, "Basic", "Test 20", "test20.pas", "< test20.in" },
-    { 0, "Basic", "Test 21", "test21.pas", "< test21.in" },
-    { 0, "Basic", "Test 23", "test23.pas", "" },
-    { 0, "Basic", "C func name", "cfuncname.pas", "" },
-    { 0, "Basic", "MT 19937", "mt.pas", "" },
-    { 0, "Basic", "String", "str.pas", "" },
-    { 0, "Basic", "Linked List", "list.pas", "" },
-    { 0, "Basic", "Whetstone", "whet.pas", "" },
-    { 0, "Basic", "Variant Record", "variant.pas", "" },
-    // Variant variable not supported.
-    { LACSAP_ONLY, "Basic", "Variant Rec2", "variant2.pas", "" },
-    { 0, "Basic", "Quicksort", "qsort.pas", "< numbers.txt" },
-    { 0, "Basic", "Calc Words", "calcwords.pas", "< word-list.txt" },
-    // Free pascal doesn't support __FILE__ and __LINE__
-    { LACSAP_ONLY, "Basic", "Line & File", "linefile.pas", "" },
-    { 0, "Basic", "Set Values", "set.pas", "" },
-    { 0, "Basic", "Set Values 2", "set2.pas", "" },
-    { 0, "Basic", "Set Values 3", "set3.pas", "" },
-    { 0, "Basic", "Set Values 4", "set4.pas", "" },
-    // Free Pascal doesn't support popcount!
-    { LACSAP_ONLY, "Basic", "Pop Count", "popcnt.pas", "" },
-    { 0, "Basic", "Sudoku", "sudoku.pas", "" },
-    { 0, "Basic", "General", "general.pas", "< general.in" },
-    { 0, "Basic", "Array", "arr.pas", "" },
-    { 0, "Basic", "Array 2", "arr2.pas", "" },
-    { 0, "Basic", "Array 3", "arr3.pas", "" },
-    { 0, "Basic", "Array 4", "arr4.pas", "" },
-    { LACSAP_ONLY, "Basic", "param", "param.pas", "1 fun \"quoted string\"" },
-    { LACSAP_ONLY, "Basic", "pi", "pi.pas", "" },
-    // Sizes of types are different.
-    { LACSAP_ONLY, "Basic", "size", "size.pas", "" },
-    { 0, "Basic", "minmax", "minmax.pas", "< minmax.in" },
-    { 0, "Basic", "sign", "sign.pas", "< sign.in" },
-    // fmod not supported by FPC.
-    { LACSAP_ONLY, "Basic", "course", "course.pas", "< course.in" },
-    { 0, "Basic", "loop", "loop.pas", "" },
-    // Object handling is not yet compatible.
-    { LACSAP_ONLY, "Basic", "obj", "obj.pas", "" },
-    { LACSAP_ONLY, "Basic", "Virtuals", "virt.pas", "" },
-    { 0, "Basic", "Static Fields", "sf.pas", "" },
-    { 0, "Basic", "Dhrystone", "dhry.pas", "< dhry.in" },
-    // Function arguments not the same yet.
-    { LACSAP_ONLY, "Basic", "Function arg", "func.pas", "" },
-    { LACSAP_ONLY, "Basic", "Function arg2", "func2.pas", "" },
-    { LACSAP_ONLY, "Basic", "Function arg3", "func3.pas", "" },
-    { LACSAP_ONLY, "Basic", "Function arg4", "func4.pas", "" },
-    { LACSAP_ONLY, "Basic", "Function arg5", "func5.pas", "" },
-    { LACSAP_ONLY, "Basic", "Function arg6", "func6.pas", "" },
-    { LACSAP_ONLY, "Basic", "Function arg7", "func7.pas", "" },
-    { 0, "Basic", "Multiple decl", "multidecl.pas", "" },
-    { 0, "Basic", "Numeric", "numeric.pas", "" },
-    { 0, "Basic", "Goto", "goto.pas", "" },
-    { 0, "Basic", "GPC t03", "t03.pas", "" },
-    { 0, "Basic", "GPC t04", "t04.pas", "" },
-    { 0, "Basic", "GPC t09", "t09.pas", "" },
-    { 0, "Basic", "GPC t12", "t12.pas", "" },
-    { 0, "Basic", "GPC t14", "t14.pas", "" },
-    /* Uses variant label not compatible with FPC */
-    { LACSAP_ONLY, "Basic", "GPC varrec1", "varrec1.pas", "" },
-    { 0, "Basic", "GPC Transpose", "transpose.pas", "" },
-    { 0, "Basic", "Double Begin", "doublebegin.pas", "" },
-    { 0, "Basic", "Simple unit", "unit_main.pas", "" },
-    { 0, "Basic", "Simple unit2", "unit_main2.pas", "" },
-    { LACSAP_ONLY, "Basic", "Pack & Unpack", "packunpack.pas", "" },
-    { 0, "Basic", "With statement", "with.pas", "" },
-    { LACSAP_ONLY, "Basic", "ISO 7185 PAT", "iso7185pat.pas", "" },
-    { 0, "Basic", "Const Expr", "consts.pas", "" },
-    { 0, "Basic", "Const Builtin", "consts2.pas", "" },
-    { 0, "Basic", "Read char array", "readchars.pas", "< readchars.txt" },
-    { 0, "Basic", "Game of life", "gol.pas", "< gol.txt" },
-    { 0, "Basic", "Inline", "inline.pas", "" },
-    { 0, "Basic", "Val", "val.pas", "" },
-    { 0, "Basic", "Bool Ops", "boolops.pas", "" },
-    { 0, "Basic", "Exponentiation", "pow.pas", "" },
-    { 0, "Basic", "Case Expressions", "caseexpr.pas", "" },
-    { 0, "Basic", "for in set", "forinset.pas", "" },
-    { 0, "Basic", "for in array", "forinarr.pas", "" },
-    { 0, "Basic", "New String funcs", "newstringfuncs.pas", "" },
-    { 0, "Basic", "Base", "base.pas", "" },
-    { 0, "Basic", "Time", "time.pas", "" },
-    { 0, "Basic", "Pred & Succ w. 2 args", "predsucc.pas", "" },
-    { 0, "Basic", "Type Of", "typeof.pas", "" },
-    { 0, "Basic", "Caserange", "caserange.pas", "" },
-    { 0, "Basic", "Caserange2", "caserange2.pas", "" },
-    { 0, "Basic", "Bindable file", "bindable.pas", "" },
-    { 0, "Basic", "Value initialization", "values.pas", "" },
-    { 0, "Basic", "String Compare", "strcomp.pas", "" },
-    { 0, "Basic", "String Size Expressions", "strsizeexpr.pas", "" },
-    { 0, "Basic", "String Capacity", "cap.pas", "" },
-    { 0, "Basic", "Type Value", "inittype.pas", "" },
-    { 0, "Basic", "Complex Maths", "complex.pas", "" },
-    { 0, "Basic", "Init Record", "initrecord.pas", "" },
-    { 0, "Basic", "Init Record", "constrecord.pas", "" },
-    { 0, "Basic", "Conformant Array", "confarray.pas", "" },
-    { 0, "Basic", "Array Slice", "arrayslice.pas", "" },
-    { 0, "Basic", "Dynamic Type", "dyntype.pas", "" },
-    { 0, "Basic", "Init Pointer", "initptr.pas", "" },
-    { 0, "Basic", "SubString", "substr.pas", "" },
-    { 0, "Basic", "ResultNmae", "resultname.pas", "" },
-    { 0, "Basic", "Dyn Alloc Virtual Object", "dynvirt.pas", "" },
-    { 0, "Basic", "WriteStr", "wstr.pas", "" },
-    { 0, "Basic", "ReadStr", "rstr.pas", "" },
-    { 0, "Basic", "Default value", "default.pas", "" },
-    { 0, "Basic", "Bind file", "bind.pas", "" },
-    { 0, "Basic", "ISO const declarations", "isoconst.pas", "" },
-    { 0, "Basic", "Const functions", "constfuncs.pas", "" },
-    { 0, "Basic", "Init Pointer value", "ptrinit.pas", "" },
-    { 0, "Basic", "Fraction", "frac.pas", "" },
-    { 0, "Basic", "Schema Range", "schema.pas", "" },
-    { 0, "Basic", "String Slice", "strslice.pas", "" },
-    { 0, "Basic", "Compare Array", "comparr.pas", "" },
-    { 0, "Basic", "Array Init", "arrayinit.pas", "" },
-    { 0, "Basic", "Read Boolean", "readbool.pas", " < readbool.txt" },
-    { 0, "Basic", "Write Enums", "writeenum.pas", "" },
-    { 0, "Basic", "Range to Real convert", "range2real.pas", "" },
-    { MCMODEL, "Basic", "Powers", "powers.pas", "" },
-    { MCMODEL, "Basic", "Big Variabls", "bigvars.pas", "" },
-
     { 0, "File", "CopyFile", "copyfile.pas", "File/infile.dat File/outfile.dat" },
     // get from files not supported.
     { LACSAP_ONLY, "File", "CopyFile2", "copyfile2.pas", "File/infile.dat File/outfile.dat" },

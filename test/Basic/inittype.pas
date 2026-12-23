@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program val;
 
 type
@@ -27,7 +28,7 @@ var
    yy : dd;
    
 begin
-   writeln("n=", n, " m=", m, " x=", x);
+   writeln("n=", n, " m=", m:3:1, " x=", x:3:1);
    writeln("a=", a, " b=", b);
    writeln("v=", ord(v), " w=", ord(w));
    if v <> w then writeln("Good");
@@ -37,3 +38,10 @@ begin
 	   " init3[5][1]=", init3[5][1]:8:4," init3[10][17]=", init3[10][17]:8:4);
    writeln("yy=", yy);
 end.
+// CHECK: n=42 m=19.3 x=18.7
+// CHECK: a=* b=#
+// CHECK: v=1 w=2
+// CHECK: Good
+// CHECK: xx[1]=  7.1250 xx[10]= 7.1250 xx[11]= 9.5000 xx[19]= 9.5000 xx[20]= 9.5000
+// CHECK: init3[1][1]= 2.5000 init3[2][2]= 2.5000 init3[4][6]= 5.0000 init3[5][1]= 2.3750 init3[10][17]= 2.3750
+// CHECK: yy=*

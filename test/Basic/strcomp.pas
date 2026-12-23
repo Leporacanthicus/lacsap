@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program stringcompare;
 
 begin
@@ -8,3 +9,9 @@ begin
    WriteLn(LE('Hello', 'Hello'));
    WriteLn(GE('Hello', 'Hello'));
 end.
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: TRUE

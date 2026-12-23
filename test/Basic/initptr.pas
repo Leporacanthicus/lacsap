@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 type
@@ -17,3 +18,4 @@ begin
    else
       writeln("All good");
 end.
+// CHECK: All good

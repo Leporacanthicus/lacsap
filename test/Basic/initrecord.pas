@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program initrec;
 
 type
@@ -37,3 +38,10 @@ begin
    writeln("d:", d.x, d.y:8:4);
    writeln("e:", e.x:2, e.y:2, e.z:2);
 end.
+// CHECK: a:3  6.3000
+// CHECK: b:4  6.8000
+// CHECK: c:7 19.2000
+// CHECK: c:4  6.8000
+// CHECK: d:5 42.7000
+// CHECK: e: 4 4 9
+

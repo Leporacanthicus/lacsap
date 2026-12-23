@@ -1,6 +1,4 @@
-{ Local i, j inserted, to avoid standard violation (which GPC now detects).
-  Frank, 20030417 }
-
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program bench2(output);
     const size = 10;
     var i, j: integer; a: array[1..size,1..size] of char; ch: char;
@@ -25,3 +23,24 @@ begin
              begin ch := a[i,j]; a[i,j] := a[j,i]; a[j,i] := ch end;
     writeln; print
 end.
+// CHECK: bcdefghijk
+// CHECK: defghijklm
+// CHECK: fghijklmno
+// CHECK: hijklmnopq
+// CHECK: jklmnopqrs
+// CHECK: lmnopqrstu
+// CHECK: nopqrstuvw
+// CHECK: pqrstuvwxy
+// CHECK: rstuvwxyz{
+// CHECK: tuvwxyz{|}
+
+// CHECK: bdfhjlnprt
+// CHECK: cegikmoqsu
+// CHECK: dfhjlnprtv
+// CHECK: egikmoqsuw
+// CHECK: fhjlnprtvx
+// CHECK: gikmoqsuwy
+// CHECK: hjlnprtvxz
+// CHECK: ikmoqsuwy{
+// CHECK: jlnprtvxz|
+// CHECK: kmoqsuwy{}

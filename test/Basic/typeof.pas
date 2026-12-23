@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program typeof;
 
 procedure p(a : integer);
@@ -13,3 +14,5 @@ end;
 begin
    p(2);
 end.
+// CHECK: b=3
+

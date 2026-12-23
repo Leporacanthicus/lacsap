@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program multidecl;
 
 { Test that multiple declarations inside a procedure works }
@@ -36,3 +37,5 @@ end; { test }
 begin
    test;
 end.
+// CHECK: 5
+// CHECK: 8

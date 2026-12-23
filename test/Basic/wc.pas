@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program wordcount;
 
 type
@@ -11,10 +12,12 @@ var
    wc :  counts;
 
 procedure wordcount(var c : counts);
+
 var
    f	  : text;
    ch	  : char;
    inWord : boolean;
+
 begin
    assign(f, 'wc.pas');
    reset(f);
@@ -55,3 +58,5 @@ begin
    wordcount(wc);
    writeln(' ', wc.lines:1, ' ', wc.words:1, ' ', wc.chars:1);
 end.
+// CHECK: 61 155 1011
+

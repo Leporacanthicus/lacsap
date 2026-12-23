@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program o;
 
 type
@@ -54,3 +55,5 @@ begin
    a^.p;
    b^.p;
 end.
+// CHECK: P2: i=14
+// CHECK: P: i=18

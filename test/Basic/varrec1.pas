@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 Program VarRec1;
 
 Var
@@ -11,3 +12,4 @@ begin
   OK.x:= $4F4B4B4F;
   WriteLn (OK.O, OK.K)
 end.
+// CHECK: OK

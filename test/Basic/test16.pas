@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program test_case;
 var 
     a:integer;
@@ -25,3 +26,7 @@ begin
 		else writeln(1:1)
 	end
 end.
+// CHECK: 3
+// CHECK: 1
+// CHECK: 3
+// CHECK: 1

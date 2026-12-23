@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program unary_op;
 begin
    writeln(+0:0);
@@ -8,3 +9,9 @@ begin
    writeln(not true);
    writeln(not false);
 end.
+// CHECK: 0
+// CHECK: 1
+// CHECK: 0
+// CHECK: -1
+// CHECK: FALSE
+// CHECK: TRUE

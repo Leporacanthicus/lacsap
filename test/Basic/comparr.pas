@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 var
@@ -14,3 +15,5 @@ begin
 
    writeln(a = b);
 end.
+// CHECK: TRUE
+// CHECK: FALSE

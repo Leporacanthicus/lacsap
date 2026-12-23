@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program func;
 
 (* Test for function passing to a function *)
@@ -57,3 +58,5 @@ begin
    else
       writeln('No zero for f found');
 end.
+// CHECK: f is zero at   0.9741749
+// CHECK: g is zero at   1.0158799

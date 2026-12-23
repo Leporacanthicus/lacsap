@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program base;
 
 var
@@ -24,3 +25,13 @@ begin
    writeln(x);
    writeln(16#fffffffff);
 end.
+// CHECK: 10
+// CHECK: 11
+// CHECK: 288
+// CHECK: 1296
+// CHECK: 256
+// CHECK: 1048576
+// CHECK: -1
+// CHECK: 4
+// CHECK: -2147483648
+// CHECK: 68719476735

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program virt;
 
 type
@@ -93,7 +94,32 @@ begin
 
    p;
 end.
-
-
-
-
+// CHECK: Base.a
+// CHECK: derived.a
+// CHECK: a:2 b:4
+// CHECK: Base.b
+// CHECK: derived.b
+// CHECK: a:9 b:12
+// CHECK: In CV
+// CHECK: Base.a
+// CHECK: Base.b
+// CHECK: In CV
+// CHECK: derived.a
+// CHECK: derived.b
+// CHECK: a:16 b:24
+// CHECK: Derived2 CV
+// CHECK: derived.a
+// CHECK: derived.b
+// CHECK: c:31
+// CHECK: Base.a
+// CHECK: In CV
+// CHECK: Base.a
+// CHECK: Base.b
+// CHECK: d:20
+// CHECK: e:7
+// CHECK: derived.a
+// CHECK: In CV
+// CHECK: derived.a
+// CHECK: derived.b
+// CHECK: d:30
+// CHECK: e:14

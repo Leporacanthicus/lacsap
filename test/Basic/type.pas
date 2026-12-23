@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program typetest;
 
 const
@@ -121,3 +122,31 @@ begin
    rr := 1 + rr;
    writeln('RR=', rr:1);
 end.
+//CHECK: Proc: c=B d=C
+//CHECK: LL=B
+//CHECK: LL=K
+//CHECK: LL=L
+//CHECK: LL=M
+//CHECK: LL=N
+//CHECK: LL=O
+//CHECK: LL=P
+//CHECK: LL=Q
+//CHECK: LL=R
+//CHECK: LL=S
+//CHECK: LL=T
+//CHECK: LL=U
+//CHECK: LL=V
+//CHECK: LL=W
+//CHECK: LL=X
+//CHECK: f= 7
+//CHECK: p^=1
+//CHECK: p^=8
+//CHECK: parr^[x]=10
+//CHECK: arrp[x]^=11
+//CHECK: h=Another string
+//CHECK: r.f1=2
+//CHECK: r.f2=   3.900
+//CHECK: s.g1=9
+//CHECK: s.g2=8
+//CHECK: s.g3=12345678909112
+//CHECK: RR=10

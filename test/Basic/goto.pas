@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program useGoto;
 
 procedure fun(a : integer);
@@ -19,4 +20,11 @@ begin
    fun(3);
    fun(5);
 end.
-
+// CHECK: 2
+// CHECK-NEXT: 1
+// CHECK-NEXT: 0
+// CHECK-NEXT: 4
+// CHECK-NEXT: 3
+// CHECK-NEXT: 2
+// CHECK-NEXT: 1
+// CHECK-NEXT: 0

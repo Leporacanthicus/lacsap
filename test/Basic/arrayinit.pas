@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program arrayinit;
 
 type
@@ -16,3 +17,12 @@ begin
    for e := H to F do
       writeln(ElemNames[e]);
 end.
+// CHECK: Hydrogen
+// CHECK: Helium
+// CHECK: Lithium
+// CHECK: Beryllium
+// CHECK: Boron
+// CHECK: Carbon
+// CHECK: Nitrogen
+// CHECK: Oxygen
+// CHECK: Fluorine

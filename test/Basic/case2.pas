@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in | FileCheck %s
 program p;
 
 const 
@@ -14,3 +15,4 @@ begin
      d : writeln('D');
    end; { case }
 end.
+// CHECK: C

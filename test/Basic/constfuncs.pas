@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program cf;
 
 type
@@ -73,3 +74,36 @@ begin
    writeln('af=', af:10:8);
    writeln('ag=', ag:10:8);
 end.
+// CHECK: a=A
+// CHECK: b=41
+// CHECK: c=42
+// CHECK: d=39
+// CHECK: e=65
+// CHECK: f=-0.9999232575641
+// CHECK: h=-0.0123886634629
+// CHECK: g=6
+// CHECK: i=43
+// CHECK: j=36
+// CHECK: l=-0.3566749439387
+// CHECK: k=2.0137527074705
+// CHECK: m=1
+// CHECK: n=2
+// CHECK: o=0
+// CHECK: p=1.71428571
+// CHECK: q=1
+// CHECK: r=2
+// CHECK: s=1
+// CHECK: t=15
+// CHECK: u=14
+// CHECK: v=88
+// CHECK: w=294
+// CHECK: x=9.87500000
+// CHECK: y=0.87500000
+// CHECK: z=10
+// CHECK: aa=9
+// CHECK: ab=9.00000000
+// CHECK: ac=-9.00000000
+// CHECK: ad=TRUE
+// CHECK: ae=2.00000000
+// CHECK: af=3.00000000
+// CHECK: ag=11.50000000

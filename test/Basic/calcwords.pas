@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in | FileCheck %s
 program calcwords;
 
 const
@@ -72,4 +73,13 @@ begin
    for i := 1 to NWORDS do
       writeln('Longest word:', longest[i]);
 end.
-	 
+// CHECK: Longest word:HILLBILLIES
+// CHECK: Longest word:GEOLOGIES
+// CHECK: Longest word:HELLHOLES
+// CHECK: Longest word:ILLEGIBLE
+// CHECK: Longest word:EGGSHELLS
+// CHECK: Longest word:BESIEGES
+// CHECK: Longest word:EGGSHELL
+// CHECK: Longest word:ELIGIBLE
+// CHECK: Longest word:GLOSSIES
+// CHECK: Longest word:HELLHOLE

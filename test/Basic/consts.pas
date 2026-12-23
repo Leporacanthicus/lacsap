@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program constants;
 
 const
@@ -54,3 +55,16 @@ begin
    writeln('kk=', kk:10:5);
    writeln('ll=', ll:10:5);
 end.
+// CHECK: a= 42 b= 42 c=-42 d=-42 bb=TRUE cc=FALSE
+// CHECK: aa=  a dd= 84 m=4.555806216 n=1.727379092 o=4.141592654
+// CHECK: t=Hello, World u=Hello, World!
+// CHECK: mul=126 mul2=129 mul3=127
+// CHECK: e=  7
+// CHECK: x=8
+// CHECK: z=  42.87500
+// CHECK: ff=   0.02332
+// CHECK: gg= -42.87500
+// CHECK: ii=   5.65685
+// CHECK: jj=   5.65685
+// CHECK: kk=   0.17678
+// CHECK: ll=  22.91765

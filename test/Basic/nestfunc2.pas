@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 procedure a;
@@ -59,4 +60,7 @@ begin
    b;
    c;
 end.
-
+// CHECK: 4
+// CHECK: 5
+// CHECK: 7
+// CHECK: 2

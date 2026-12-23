@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 type
@@ -18,3 +19,4 @@ end; { bar }
 begin
    foo(bar);
 end.
+// CHECK: OK

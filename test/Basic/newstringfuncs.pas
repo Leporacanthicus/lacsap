@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program newstringfuncs;
 
 var
@@ -11,3 +12,8 @@ begin
    WriteLn('"', Trim(a), '"');
    Writeln('"', Trim('        '), '"');
 end.
+// CHECK: 4
+// CHECK: "lo"
+// CHECK: "Hello"
+// CHECK: "World"
+// CHECK: ""

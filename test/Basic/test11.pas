@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program builtin_func;
 var a:integer; b:char;
 begin
@@ -13,3 +14,10 @@ begin
    writeln(ord(b):1);
    writeln(chr(a):1)
 end.
+// CHECK: 4
+// CHECK: b
+// CHECK: 65
+// CHECK: a
+// CHECK: 98
+// CHECK: B
+

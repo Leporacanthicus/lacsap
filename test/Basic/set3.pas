@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program test;
 
 var
@@ -8,5 +9,6 @@ begin
    new(pi2);
    pi1^ := 3;
    pi2^ := 5;
-   write([pi1^..pi2^] = [3..5]:5);
+   writeln([pi1^..pi2^] = [3..5]:5);
 end.
+// CHECK: TRUE

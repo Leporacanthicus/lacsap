@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 (*$l-*)
 {******************************************************************************
 *                                                                             *
@@ -2978,3 +2979,1177 @@ end;
    writeln(junk20:1, ' s/b 37');
 
 end.
+// CHECK: *******************************************************************************
+// CHECK:                  TEST SUITE FOR ISO 7185 PASCAL
+// CHECK:                  Copyright (C) 1995 S. A. Moore - All rights reserved
+// CHECK: *******************************************************************************
+// CHECK: The following are implementation defined characteristics
+// CHECK: Maxint: 2147483647
+// CHECK: Bit length of integer without sign bit appears to be: 31
+// CHECK: Integer default output field
+// CHECK:          1111111111222222222233333333334
+// CHECK: 1234567890123456789012345678901234567890
+// CHECK: 1
+// CHECK: Real default output field
+// CHECK:          1111111111222222222233333333334
+// CHECK: 1234567890123456789012345678901234567890
+// CHECK:  1.200000E+00
+// CHECK: Note that the exponent character 'e' or 'E' is implementation
+// CHECK: defined as well as the number of exponent digits
+// CHECK: Boolean default output field
+// CHECK:          1111111111222222222233333333334
+// CHECK: 1234567890123456789012345678901234567890
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: Note that the upper or lower case state of the characters in
+// CHECK: 'true' and 'false' are implementation defined
+// CHECK: Char default output field
+// CHECK:          1111111111222222222233333333334
+// CHECK: 1234567890123456789012345678901234567890
+// CHECK: a
+// CHECK: Appears to be ASCII
+// CHECK: ******************* Control structures tests *******************
+// CHECK: Control1: 1 2 3 4 5 6 7 8 9 10 s/b 1 2 3 4 5 6 7 8 9 10
+// CHECK: Control2: 10 9 8 7 6 5 4 3 2 1 s/b 10 9 8 7 6 5 4 3 2 1
+// CHECK: Control3: 1 2 3 4 5 6 7 8 9 10 s/b 1 2 3 4 5 6 7 8 9 10
+// CHECK: Control4: 1 2 3 4 5 6 7 8 9 10 s/b 1 2 3 4 5 6 7 8 9 10
+// CHECK: Control5: 1 2 3 4 5 6 7 8 9 10 s/b 1 2 3 4 5 6 7 8 9 10
+// CHECK: Control6: yes s/b yes
+// CHECK: Control7: yes s/b yes
+// CHECK: Control8: yes stop s/b yes stop
+// CHECK: Control9: stop s/b stop
+// CHECK: Control10: one two three four five six seven eight nine-ten nine-ten 
+// CHECK: Control10: s/b one two three four five six seven eight nine-ten nine-ten
+// CHECK: Control12: start stop s/b start stop
+// CHECK: Control13: start   1  2  3  4  5  6  7  8  9 10 s/b   1  2  3  4  5  6  7  8  9 10
+// CHECK: Control14: start  10  9  8  7  6  5  4  3  2  1 s/b  10  9  8  7  6  5  4  3  2  1
+// CHECK: Control15: start  0 1 2 3 4 5 6 7 8 9 s/b 0 1 2 3 4 5 6 7 8 9
+// CHECK: Control16: start  9 8 7 6 5 4 3 2 1 0 s/b 9 8 7 6 5 4 3 2 1 0
+// CHECK: Control17: start good start s/b good
+// CHECK: ******************* Integers *******************
+// CHECK: Integer1:   121 s/b 121
+// CHECK: Integer2:   35 s/b 35
+// CHECK: Integer3:   3354 s/b 3354
+// CHECK: Integer4:   1 s/b 1
+// CHECK: Integer5:   35 s/b 35
+// CHECK: Integer6:   44 s/b 44
+// CHECK: Integer7:   42 s/b 42
+// CHECK: Integer8:   1849 s/b 1849
+// CHECK: Integer9:   N s/b N
+// CHECK: Integer10:  43 s/b 43
+// CHECK: Integer11:   TRUE s/b true
+// CHECK: Integer12:  FALSE s/b false
+// CHECK: Integer13:   TRUE s/b true
+// CHECK: Integer14:  FALSE s/b false
+// CHECK: Integer15:   TRUE s/b true
+// CHECK: Integer16:  FALSE s/b false
+// CHECK: Integer17:   TRUE s/b true
+// CHECK: Integer18:  FALSE s/b false
+// CHECK: Integer19:   TRUE s/b true
+// CHECK: Integer20:  FALSE s/b false
+// CHECK: Integer21:   TRUE s/b true
+// CHECK: Integer22:   TRUE s/b true
+// CHECK: Integer23:  FALSE s/b false
+// CHECK: Integer24:   TRUE s/b true
+// CHECK: Integer25:   TRUE s/b true
+// CHECK: Integer26:  FALSE s/b false
+// CHECK: Integer27:  546 s/b 546
+// CHECK: Integer28:  90 s/b 90
+// CHECK: Integer29:  22 s/b 22
+// CHECK: Integer30:  1904 s/b 1904
+// CHECK: Integer31:  1 s/b 1
+// CHECK: Integer32:  22 s/b 22
+// CHECK: Integer33:  6 s/b 6
+// CHECK: Integer34:  4 s/b 4
+// CHECK: Integer35:  49 s/b 49
+// CHECK: Integer36:  A s/b A
+// CHECK: Integer37:  65 s/b 65
+// CHECK: Integer38:  768 s/b 768
+// CHECK: Integer39:   TRUE s/b true
+// CHECK: Integer40:  FALSE s/b false
+// CHECK: Integer41:   TRUE s/b true
+// CHECK: Integer42:  FALSE s/b false
+// CHECK: Integer43:   TRUE s/b true
+// CHECK: Integer44:  FALSE s/b false
+// CHECK: Integer45:   TRUE s/b true
+// CHECK: Integer46:  FALSE s/b false
+// CHECK: Integer47:   TRUE s/b true
+// CHECK: Integer48:  FALSE s/b false
+// CHECK: Integer49:   TRUE s/b true
+// CHECK: Integer50:   TRUE s/b true
+// CHECK: Integer51:  FALSE s/b false
+// CHECK: Integer52:   TRUE s/b true
+// CHECK: Integer53:   TRUE s/b true
+// CHECK: Integer54:  FALSE s/b false
+// CHECK: Integer55:  6 s/b 6
+// CHECK: Integer56:  6 s/b 6
+// CHECK: Integer57:  -12 s/b -12
+// CHECK: Integer58:  -46 s/b -46
+// CHECK: Integer59:  34 s/b 34
+// CHECK: Integer60:  -52 s/b -52
+// CHECK: Integer61:  -18 s/b -18
+// CHECK: Integer62:  -280 s/b -280
+// CHECK: Integer63:  -280 s/b -280
+// CHECK: Integer64:  448 s/b 448
+// CHECK: Integer65:  -1 s/b -1
+// CHECK: Integer66:  -1 s/b -1
+// CHECK: Integer67:  2 s/b 2
+// CHECK: Integer68:  -13 s/b -13
+// CHECK: Integer69:  -33 s/b -33
+// CHECK: Integer70: 196 s/b 196
+// CHECK: Integer71:  FALSE s/b false
+// CHECK: Integer72:   TRUE s/b true
+// CHECK: Integer73:   TRUE s/b true
+// CHECK: Integer74:  FALSE s/b false
+// CHECK: Integer75:   TRUE s/b true
+// CHECK: Integer76:  FALSE s/b false
+// CHECK: Integer77:   TRUE s/b true
+// CHECK: Integer78:   TRUE s/b true
+// CHECK: Integer79:  FALSE s/b false
+// CHECK: Integer80:  FALSE s/b false
+// CHECK: Integer81:   TRUE s/b true
+// CHECK: Integer82:   TRUE s/b true
+// CHECK: Integer83:  FALSE s/b false
+// CHECK: Integer84:  FALSE s/b false
+// CHECK: Integer85:   TRUE s/b true
+// CHECK: Integer86:   TRUE s/b true
+// CHECK: Integer87:   TRUE s/b true
+// CHECK: Integer88:  FALSE s/b false
+// CHECK: Integer89:  FALSE s/b false
+// CHECK: Integer90:   TRUE s/b true
+// CHECK: Integer91:   TRUE s/b true
+// CHECK: Integer92:   TRUE s/b true
+// CHECK: Integer93:  FALSE s/b false
+// CHECK: Integer94:  FALSE s/b false
+// CHECK: Integer95:  14 s/b 14
+// CHECK: Integer96:  0 s/b 0
+// CHECK: Integer97:  0 s/b 0
+// CHECK: Integer98:  0 s/b 0
+// CHECK: Integer99:  15 s/b 15
+// CHECK: Integer100:  45 s/b 45
+// CHECK: Integer101: -39 s/b -39
+// CHECK: Integer102: -35 s/b -35
+// CHECK: Integer103: 34 s/b 34
+// CHECK: Integer104: -48 s/b -48
+// CHECK: Integer105: -44 s/b -44
+// CHECK: Integer106: -20 s/b -20
+// CHECK: Integer107: -126 s/b -126
+// CHECK: Integer108: 520 s/b 520
+// CHECK: Integer109: -6 s/b -6
+// CHECK: Integer110: -25 s/b -25
+// CHECK: Integer111: 5 s/b 5
+// CHECK: Integer112: -9 s/b -9
+// CHECK: Integer113: 0 s/b 0
+// CHECK: Integer114: -2 s/b -2
+// CHECK: Integer115: 64 s/b 64
+// CHECK: Integer116: -55 s/b -55
+// CHECK: Integer117: FALSE s/b false
+// CHECK: Integer118:  TRUE s/b true
+// CHECK: Integer119:  TRUE s/b true
+// CHECK: Integer120: FALSE s/b false
+// CHECK: Integer121:  TRUE s/b true
+// CHECK: Integer122: FALSE s/b false
+// CHECK: Integer123:  TRUE s/b true
+// CHECK: Integer124:  TRUE s/b true
+// CHECK: Integer125: FALSE s/b false
+// CHECK: Integer126: FALSE s/b false
+// CHECK: Integer127:  TRUE s/b true
+// CHECK: Integer128:  TRUE s/b true
+// CHECK: Integer129: FALSE s/b false
+// CHECK: Integer130: FALSE s/b false
+// CHECK: Integer131:  TRUE s/b true
+// CHECK: Integer132:  TRUE s/b true
+// CHECK: Integer133:  TRUE s/b true
+// CHECK: Integer134: FALSE s/b false
+// CHECK: Integer135: FALSE s/b false
+// CHECK: Integer136:  TRUE s/b true
+// CHECK: Integer137:  TRUE s/b true
+// CHECK: Integer138:  TRUE s/b true
+// CHECK: Integer139: FALSE s/b false
+// CHECK: Integer140: FALSE s/b false
+// CHECK: Integer141: 6 s/b 6
+// CHECK: Integer142: -52 s/b -52
+// CHECK: Integer143: 52 s/b 52
+// CHECK: Integer144: -768 s/b -768
+// CHECK: Integer145: 52 s/b 52
+// CHECK: Integer146: 0 s/b 0
+// CHECK: ******************* Subranges *******************
+// CHECK: Subrange1:   121 s/b 121
+// CHECK: Subrange2:   35 s/b 35
+// CHECK: Subrange3:   3354 s/b 3354
+// CHECK: Subrange4:   1 s/b 1
+// CHECK: Subrange5:   35 s/b 35
+// CHECK: Subrange6:   44 s/b 44
+// CHECK: Subrange7:   42 s/b 42
+// CHECK: Subrange8:   N s/b N
+// CHECK: Subrange9:   43 s/b 43
+// CHECK: Subrange10:   TRUE s/b true
+// CHECK: Subrange11:  FALSE s/b false
+// CHECK: Subrange12:   TRUE s/b true
+// CHECK: Subrange13:  FALSE s/b false
+// CHECK: Subrange14:   TRUE s/b true
+// CHECK: Subrange15:  FALSE s/b false
+// CHECK: Subrange16:   TRUE s/b true
+// CHECK: Subrange17:  FALSE s/b false
+// CHECK: Subrange18:   TRUE s/b true
+// CHECK: Subrange19:  FALSE s/b false
+// CHECK: Subrange20:   TRUE s/b true
+// CHECK: Subrange21:   TRUE s/b true
+// CHECK: Subrange22:  FALSE s/b false
+// CHECK: Subrange23:   TRUE s/b true
+// CHECK: Subrange24:   TRUE s/b true
+// CHECK: Subrange25:  FALSE s/b false
+// CHECK: Subrange26:  6 s/b 6
+// CHECK: Subrange27:  6 s/b 6
+// CHECK: Subrange28:  -12 s/b -12
+// CHECK: Subrange29:  -46 s/b -46
+// CHECK: Subrange30:  34 s/b 34
+// CHECK: Subrange31:  -52 s/b -52
+// CHECK: Subrange32:  -18 s/b -18
+// CHECK: Subrange33:  -280 s/b -280
+// CHECK: Subrange34:  -280 s/b -280
+// CHECK: Subrange35:  448 s/b 448
+// CHECK: Subrange36:  -1 s/b -1
+// CHECK: Subrange37:  -1 s/b -1
+// CHECK: Subrange38:  2 s/b 2
+// CHECK: Subrange39:  -13 s/b -13
+// CHECK: Subrange40:  -33 s/b -33
+// CHECK: Subrange41:  FALSE s/b false
+// CHECK: Subrange42:   TRUE s/b true
+// CHECK: Subrange43:   TRUE s/b true
+// CHECK: Subrange44:  FALSE s/b false
+// CHECK: Subrange45:   TRUE s/b true
+// CHECK: Subrange46:  FALSE s/b false
+// CHECK: Subrange47:   TRUE s/b true
+// CHECK: Subrange48:   TRUE s/b true
+// CHECK: Subrange49:  FALSE s/b false
+// CHECK: Subrange50:  FALSE s/b false
+// CHECK: Subrange51:   TRUE s/b true
+// CHECK: Subrange52:   TRUE s/b true
+// CHECK: Subrange53:  FALSE s/b false
+// CHECK: Subrange54:  FALSE s/b false
+// CHECK: Subrange55:   TRUE s/b true
+// CHECK: Subrange56:   TRUE s/b true
+// CHECK: Subrange57:   TRUE s/b true
+// CHECK: Subrange58:  FALSE s/b false
+// CHECK: Subrange59:  FALSE s/b false
+// CHECK: Subrange60:   TRUE s/b true
+// CHECK: Subrange61:   TRUE s/b true
+// CHECK: Subrange62:   TRUE s/b true
+// CHECK: Subrange63:  FALSE s/b false
+// CHECK: Subrange64:  FALSE s/b false
+// CHECK: Subrange65:  14 s/b 14
+// CHECK: ******************* Characters*******************
+// CHECK: Character1:   g g u s/b g g u
+// CHECK: Character2:   h s/b h
+// CHECK: Character3:   f s/b f
+// CHECK: Character4:   103 s/b 103
+// CHECK: Character5:   u s/b u
+// CHECK: Character6:    TRUE s/b true
+// CHECK: Character7:   FALSE s/b false
+// CHECK: Character8:    TRUE s/b true
+// CHECK: Character9:   FALSE s/b false
+// CHECK: Character10:   TRUE s/b true
+// CHECK: Character11:  FALSE s/b false
+// CHECK: Character12:   TRUE s/b true
+// CHECK: Character13:  FALSE s/b false
+// CHECK: Character14:   TRUE s/b true
+// CHECK: Character15:   TRUE s/b true
+// CHECK: Character16:  FALSE s/b false
+// CHECK: Character17:   TRUE s/b true
+// CHECK: Character18:   TRUE s/b true
+// CHECK: Character19:  FALSE s/b false
+// CHECK: Character20:  porker    porker    parker     s/b porker    porker    parker
+// CHECK: Character21:   TRUE s/b true
+// CHECK: Character22:  FALSE s/b false
+// CHECK: Character23:   TRUE s/b true
+// CHECK: Character24:  FALSE s/b false
+// CHECK: Character25:   TRUE s/b true
+// CHECK: Character26:  FALSE s/b false
+// CHECK: Character27:   TRUE s/b true
+// CHECK: Character28:  FALSE s/b false
+// CHECK: Character29:   TRUE s/b true
+// CHECK: Character30:   TRUE s/b true
+// CHECK: Character40:  FALSE s/b false
+// CHECK: Character41:   TRUE s/b true
+// CHECK: Character42:   TRUE s/b true
+// CHECK: Character43:  FALSE s/b false
+// CHECK: Character44:  abcdefghijklmnopqrstuvwxyz s/b abcdefghijklmnopqrstuvwxyz
+// CHECK: Character45:  zyxwvutsrqponmlkjihgfedcba s/b zyxwvutsrqponmlkjihgfedcba
+// CHECK: Character46:  25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0 
+// CHECK: Character46: s/b 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+// CHECK: Character47: n s/b n
+// CHECK: Character48: junky01234 s/b junky01234
+// CHECK: Character49:  
+// CHECK: crapola   
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: finnork   
+// CHECK: trash     
+// CHECK: Character49: s/b
+// CHECK: crapola
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: 0123456789
+// CHECK: finnork
+// CHECK: trash
+// CHECK: Character50:  
+// CHECK: zero one two three four five six seven eight nine 
+// CHECK:  s/b zero one two three four five six seven eight nine
+// CHECK: Character51:  a s/b a
+// CHECK: Character52:  b s/b b
+// CHECK: Character53:  y s/b y
+// CHECK: Character54:  99 s/b 99
+// CHECK: Character55:  g s/b g
+// CHECK: Character56:   TRUE s/b true
+// CHECK: Character57:  FALSE s/b false
+// CHECK: Character58:   TRUE s/b true
+// CHECK: Character59:  FALSE s/b false
+// CHECK: Character50:   TRUE s/b true
+// CHECK: Character61:  FALSE s/b false
+// CHECK: Character62:   TRUE s/b true
+// CHECK: Character63:  FALSE s/b false
+// CHECK: Character64:   TRUE s/b true
+// CHECK: Character65:   TRUE s/b true
+// CHECK: Character66:  FALSE s/b false
+// CHECK: Character67:   TRUE s/b true
+// CHECK: Character68:   TRUE s/b true
+// CHECK: Character69:  FALSE s/b false
+// CHECK: Character70:   TRUE s/b true
+// CHECK: Character71:  FALSE s/b false
+// CHECK: Character72:   TRUE s/b true
+// CHECK: Character73:  FALSE s/b false
+// CHECK: Character74:   TRUE s/b true
+// CHECK: Character75:  FALSE s/b false
+// CHECK: Character76:   TRUE s/b true
+// CHECK: Character77:  FALSE s/b false
+// CHECK: Character78:   TRUE s/b true
+// CHECK: Character79:   TRUE s/b true
+// CHECK: Character80:  FALSE s/b false
+// CHECK: Character81:   TRUE s/b true
+// CHECK: Character82:   TRUE s/b true
+// CHECK: Character83:  FALSE s/b false
+// CHECK: Character84:  this is a string s/b this is a string
+// CHECK: Character85:  v s/b v
+// CHECK: Character86:  
+// CHECK:    hello, world
+// CHECK:   hello, world
+// CHECK:  hello, world
+// CHECK: hello, world
+// CHECK: hello, worl
+// CHECK: hello, wor
+// CHECK: hello, wo
+// CHECK: hello, w
+// CHECK: hello, 
+// CHECK: hello,
+// CHECK: hello
+// CHECK: hell
+// CHECK: hel
+// CHECK: he
+// CHECK: h
+// CHECK: Character86:  s/b:
+// CHECK:    hello, world
+// CHECK:   hello, world
+// CHECK:  hello, world 
+// CHECK: hello, world
+// CHECK: hello, worl
+// CHECK: hello, wor
+// CHECK: hello, wo
+// CHECK: hello, w
+// CHECK: hello, 
+// CHECK: hello,
+// CHECK: hello
+// CHECK: hell
+// CHECK: hel
+// CHECK: he
+// CHECK: h
+// CHECK: ******************* Booleans *******************
+// CHECK: Boolean1:    TRUE FALSE s/b true false
+// CHECK: Boolean2:    TRUE s/b true
+// CHECK: Boolean3:   FALSE s/b false
+// CHECK: Boolean4:   0 s/b 0
+// CHECK: Boolean5:   1 s/b 1
+// CHECK: Boolean6:    TRUE s/b true
+// CHECK: Boolean7:    TRUE s/b true
+// CHECK: Boolean8:   FALSE s/b false
+// CHECK: Boolean9:    TRUE s/b true
+// CHECK: Boolean10:  FALSE s/b false
+// CHECK: Boolean11:   TRUE s/b true
+// CHECK: Boolean12:  FALSE s/b false
+// CHECK: Boolean13:   TRUE s/b true
+// CHECK: Boolean14:  FALSE s/b false
+// CHECK: Boolean15:   TRUE s/b true
+// CHECK: Boolean16:   TRUE s/b true
+// CHECK: Boolean17:  FALSE s/b false
+// CHECK: Boolean18:   TRUE s/b true
+// CHECK: Boolean19:   TRUE s/b true
+// CHECK: Boolean20:  FALSE s/b false
+// CHECK: Boolean21:  FALSE  TRUE s/b false true
+// CHECK: Boolean22:   TRUE FALSE s/b true false
+// CHECK: Boolean23:   TRUE s/b true
+// CHECK: Boolean24:  FALSE s/b false
+// CHECK: Boolean25:   TRUE FALSE s/b true false
+// CHECK: Boolean26:   TRUE s/b true
+// CHECK: Boolean27:  FALSE s/b false
+// CHECK: Boolean28:  0 s/b 0
+// CHECK: Boolean29:  1 s/b 1
+// CHECK: Boolean30:   TRUE s/b true
+// CHECK: Boolean31:   TRUE s/b true
+// CHECK: Boolean32:  FALSE s/b false
+// CHECK: Boolean33:   TRUE s/b true
+// CHECK: Boolean34:  FALSE s/b false
+// CHECK: Boolean35:   TRUE s/b true
+// CHECK: Boolean36:  FALSE s/b false
+// CHECK: Boolean37:   TRUE s/b true
+// CHECK: Boolean38:  FALSE s/b false
+// CHECK: Boolean39:   TRUE s/b true
+// CHECK: Boolean40:   TRUE s/b true
+// CHECK: Boolean41:  FALSE s/b false
+// CHECK: Boolean42:   TRUE s/b true
+// CHECK: Boolean43:   TRUE s/b true
+// CHECK: Boolean44:  FALSE s/b false
+// CHECK: Boolean45:
+// CHECK:      FALSE
+// CHECK:     FALSE
+// CHECK:    FALSE
+// CHECK:   FALSE
+// CHECK:  FALSE
+// CHECK: FALSE
+// CHECK: FALSE
+// CHECK: FALSE
+// CHECK: FALSE
+// CHECK: FALSE
+// CHECK: Boolean45: s/b:
+// CHECK:      false
+// CHECK:     false
+// CHECK:    false
+// CHECK:   false
+// CHECK:  false
+// CHECK: false
+// CHECK: fals
+// CHECK: fal
+// CHECK: fa
+// CHECK: f
+// CHECK: Boolean46:
+// CHECK:       TRUE
+// CHECK:      TRUE
+// CHECK:     TRUE
+// CHECK:    TRUE
+// CHECK:   TRUE
+// CHECK:  TRUE
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: Boolean46: s/b:
+// CHECK:       true
+// CHECK:      true
+// CHECK:     true
+// CHECK:    true
+// CHECK:   true
+// CHECK:  true
+// CHECK: true
+// CHECK: tru
+// CHECK: tr
+// CHECK: t
+// CHECK: ******************* Scalar *******************
+// CHECK: Scalar1:    TRUE s/b true
+// CHECK: Scalar2:    TRUE s/b true
+// CHECK: Scalar3:   0 s/b 0
+// CHECK: Scalar4:   2 s/b 2
+// CHECK: Scalar5:    TRUE s/b true
+// CHECK: Scalar6:    TRUE s/b true
+// CHECK: Scalar7:   FALSE s/b false
+// CHECK: Scalar8:    TRUE s/b true
+// CHECK: Scalar9:   FALSE s/b false
+// CHECK: Scalar10:   TRUE s/b true
+// CHECK: Scalar11:  FALSE s/b false
+// CHECK: Scalar12:   TRUE s/b true
+// CHECK: Scalar13:  FALSE s/b false
+// CHECK: Scalar14:   TRUE s/b true
+// CHECK: Scalar15:   TRUE s/b true
+// CHECK: Scalar16:  FALSE s/b false
+// CHECK: Scalar17:   TRUE s/b true
+// CHECK: Scalar18:   TRUE s/b true
+// CHECK: Scalar19:  FALSE s/b false
+// CHECK: Scalar20:  0 1 2 3 4 5 6 s/b 0 1 2 3 4 5 6
+// CHECK: Scalar21:  6 5 4 3 2 1 0 s/b 6 5 4 3 2 1 0
+// CHECK: Scalar1:    TRUE s/b true
+// CHECK: Scalar2:    TRUE s/b true
+// CHECK: Scalar3:   2 s/b 2
+// CHECK: Scalar4:   6 s/b 6
+// CHECK: Scalar5:    TRUE s/b true
+// CHECK: Scalar6:    TRUE s/b true
+// CHECK: Scalar7:   FALSE s/b false
+// CHECK: Scalar8:    TRUE s/b true
+// CHECK: Scalar9:   FALSE s/b false
+// CHECK: Scalar10:   TRUE s/b true
+// CHECK: Scalar11:  FALSE s/b false
+// CHECK: Scalar12:   TRUE s/b true
+// CHECK: Scalar13:  FALSE s/b false
+// CHECK: Scalar14:   TRUE s/b true
+// CHECK: Scalar15:   TRUE s/b true
+// CHECK: Scalar16:  FALSE s/b false
+// CHECK: Scalar17:   TRUE s/b true
+// CHECK: Scalar18:   TRUE s/b true
+// CHECK: Scalar19:  FALSE s/b false
+// CHECK: ******************* Reals ******************************
+// CHECK: Real1:    1.55400000E+00 s/b  1.554000e+00
+// CHECK: Real2:    3.34000000E-03 s/b  3.340000e-03
+// CHECK: Real3:    3.34000000E-24 s/b  3.34000e-24
+// CHECK: Real4:    4.00000000E-45 s/b  4.000000e-45
+// CHECK: Real5:   -5.56500000E+00 s/b -5.565000e+03
+// CHECK: Real6:   -9.44000000E-03 s/b -9.440000e-03
+// CHECK: Real7:   -6.36400000E+29 s/b -6.364000e+29
+// CHECK: Real8:   -2.00000000E-14 s/b -2.000000e-14
+// CHECK: Real9:
+// CHECK:          11111111112222222222333333333344444444445
+// CHECK: 12345678901234567890123456789012345678901234567890
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.2E+00
+// CHECK:  1.23E+00
+// CHECK:  1.235E+00
+// CHECK:  1.2346E+00
+// CHECK:  1.23457E+00
+// CHECK:  1.234568E+00
+// CHECK:  1.2345679E+00
+// CHECK:  1.23456789E+00
+// CHECK:  1.234567890E+00
+// CHECK:  1.2345678901E+00
+// CHECK:  1.23456789012E+00
+// CHECK:  1.234567890123E+00
+// CHECK:  1.2345678901235E+00
+// CHECK: s/b (note precision dropoff at right):
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.2e+000
+// CHECK:  1.23e+000
+// CHECK:  1.234e+000
+// CHECK:  1.2345e+000
+// CHECK:  1.23456e+000
+// CHECK:  1.234567e+000
+// CHECK:  1.2345678e+000
+// CHECK:  1.23456789e+000
+// CHECK:  1.234567890e+000
+// CHECK:  1.2345678901e+000
+// CHECK:  1.23456789012e+000
+// CHECK:  1.234567890123e+000
+// CHECK: Real10:
+// CHECK:          11111111112222222222333333333344444444445
+// CHECK: 12345678901234567890123456789012345678901234567890
+// CHECK: 1.2
+// CHECK: 2.23
+// CHECK: 3.235
+// CHECK: 4.2346
+// CHECK: 5.23457
+// CHECK: 6.234568
+// CHECK: 7.2345679
+// CHECK: 8.23456789
+// CHECK: 9.234567890
+// CHECK: 10.2345678901
+// CHECK: 11.23456789012
+// CHECK: 12.234567890123
+// CHECK: 13.2345678901235
+// CHECK: 14.23456789012346
+// CHECK: 15.234567890123456
+// CHECK: 16.2345678901234578
+// CHECK: 17.23456789012345780
+// CHECK: 18.234567890123457801
+// CHECK: 19.2345678901234578007
+// CHECK: 20.23456789012345780066
+// CHECK: s/b (note precision dropoff at right):
+// CHECK: 1.2
+// CHECK: 2.23
+// CHECK: 3.234
+// CHECK: 4.2345
+// CHECK: 5.23456
+// CHECK: 6.234567
+// CHECK: 7.2345678
+// CHECK: 8.23456789
+// CHECK: 9.234567890
+// CHECK: 10.2345678901
+// CHECK: 11.23456789012
+// CHECK: 12.234567890123
+// CHECK: 13.2345678901234
+// CHECK: 14.23456789012345
+// CHECK: 15.234567890123456
+// CHECK: 16.2345678901234567
+// CHECK: 17.23456789012345678
+// CHECK: 18.234567890123456789
+// CHECK: 19.2345678901234567890
+// CHECK: 20.23456789012345678901
+// CHECK: Real11:   1.41890000E+03 s/b  1.418900e+03
+// CHECK: Rea112:   5.48440000E+02 s/b  5.484399e+02
+// CHECK: Real13:   4.28122694E+05 s/b  4.281227e+05
+// CHECK: Real14:   2.26011534E+00 s/b  2.260115e+00
+// CHECK: Real15:   TRUE s/b true
+// CHECK: Real16:  FALSE s/b false
+// CHECK: Real17:   TRUE s/b true
+// CHECK: Real18:  FALSE s/b false
+// CHECK: Real19:   TRUE s/b true
+// CHECK: Real20:  FALSE s/b false
+// CHECK: Real21:   TRUE s/b true
+// CHECK: Real22:  FALSE s/b false
+// CHECK: Real23:   TRUE s/b true
+// CHECK: Real24:   TRUE s/b true
+// CHECK: Real25:  FALSE s/b false
+// CHECK: Real26:   TRUE s/b true
+// CHECK: Real27:   TRUE s/b true
+// CHECK: Real28:  FALSE s/b false
+// CHECK: Real29:   4.35230000E+02 s/b  4.35230e+02
+// CHECK: Real30:   1.89425153E+05 s/b  1.89425e+05
+// CHECK: Real31:   3.13635138E+01 s/b  3.13635e+01
+// CHECK: Real32:  -3.44305942E-01 s/b -3.44290e-01
+// CHECK: Real33:   1.56849870E+00 s/b  1.56850e+00
+// CHECK: Real34:   1.41100187E+00 s/b  1.41100e+00
+// CHECK: Real35:   6.07587463E+00 s/b  6.07587e+00
+// CHECK: Real36:  435 s/b 435
+// CHECK: Real37:  984 s/b 984
+// CHECK: Real38:  435 s/b 435
+// CHECK: Real39:   1.27805200E+03 s/b  1.278052e+03
+// CHECK: Real40:   2.38946000E+02 s/b  2.389460e+02
+// CHECK: Real41:   1.04720175E+05 s/b  1.047202e+05
+// CHECK: Real42:   7.25959751E-03 s/b  7.259598e-03
+// CHECK: Real43:   TRUE s/b true
+// CHECK: Real44:  FALSE s/b false
+// CHECK: Real45:   TRUE s/b true
+// CHECK: Real46:  FALSE s/b false
+// CHECK: Real47:   TRUE s/b true
+// CHECK: Real48:  FALSE s/b false
+// CHECK: Real49:   TRUE s/b true
+// CHECK: Real50:  FALSE s/b false
+// CHECK: Real51:   TRUE s/b true
+// CHECK: Real52:   TRUE s/b true
+// CHECK: Real53:  FALSE s/b false
+// CHECK: Real54:   TRUE s/b true
+// CHECK: Real55:   TRUE s/b true
+// CHECK: Real56:  FALSE s/b false
+// CHECK: Real57:   3.49300000E+01 s/b  3.493000e+01
+// CHECK: Real58:   5.47560000E+00 s/b  5.475600e+00
+// CHECK: Real59:   9.72333276E+01 s/b  9.723333e+01
+// CHECK: Real60:   3.31147273E-01 s/b  3.311461e-01
+// CHECK: Real61:   1.56788258E+00 s/b  1.567883e+00
+// CHECK: Real62:   1.39375285E+00 s/b  1.393753e+00
+// CHECK: Real63:   4.42148770E+00 s/b  4.421488e+00
+// CHECK: Real64:  24 s/b 24
+// CHECK: Real65:  75 s/b 75
+// CHECK: Real66:  83 s/b 83
+// CHECK: Real67:   4.33300000E+01 s/b  4.333000e+01
+// CHECK: Real68:   3.00340000E+02 s/b  3.003400e+02
+// CHECK: Real69:   3.00340000E+02 s/b  3.003400e+02
+// CHECK: Real70:  -6.59998000E+03 s/b -6.599980e+03
+// CHECK: Real71:  -8.36872000E+03 s/b -8.368720e+03
+// CHECK: Real72:   1.76874000E+03 s/b  1.768740e+03
+// CHECK: Real73:  -8.66906000E+03 s/b -8.669061e+03
+// CHECK: Real74:  -6.90032000E+03 s/b -6.900320e+03
+// CHECK: Real75:  -7.59559268E+05 s/b -7.595593e+05
+// CHECK: Real76:  -7.59559268E+05 s/b -7.595593e+05
+// CHECK: Real77:   5.60526458E+06 s/b  5.605265e+06
+// CHECK: Real78:  -1.40907110E+00 s/b -1.409071e+00
+// CHECK: Real79:  -7.37962766E+00 s/b -7.379627e+00
+// CHECK: Real80:   1.03984200E+01 s/b  1.039842e+01
+// CHECK: Real81:   TRUE s/b true
+// CHECK: Real82:  FALSE s/b false
+// CHECK: Real83:   TRUE s/b true
+// CHECK: Real84:  FALSE s/b false
+// CHECK: Real85:   TRUE s/b true
+// CHECK: Real86:   TRUE s/b true
+// CHECK: Real87:  FALSE s/b false
+// CHECK: Real88:  FALSE s/b false
+// CHECK: Real89:   TRUE s/b true
+// CHECK: Real90:   TRUE s/b true
+// CHECK: Real91:  FALSE s/b false
+// CHECK: Real92:  FALSE s/b false
+// CHECK: Real93:   TRUE s/b true
+// CHECK: Real94:   TRUE s/b true
+// CHECK: Real95:   TRUE s/b true
+// CHECK: Real96:  FALSE s/b false
+// CHECK: Real97:  FALSE s/b false
+// CHECK: Real98:   TRUE s/b true
+// CHECK: Real99:   TRUE s/b true
+// CHECK: Real100:  TRUE s/b true
+// CHECK: Real101: FALSE s/b false
+// CHECK: Real102: FALSE s/b false
+// CHECK: Real103:  7.34200000E+02 s/b  7.34200e+02
+// CHECK: Real104:  5.39049640E+05 s/b  5.39050e+05
+// CHECK: Real105: -4.34832062E-01 s/b -4.34850e-01
+// CHECK: Real106: -1.56943430E+00 s/b -1.56943e+00
+// CHECK: Real107:  6.80566323E-01 s/b  6.80566e-01
+// CHECK: Real108:            -734 s/b -734
+// CHECK: Real109:           -7635 s/b -7635
+// CHECK: Real110:            -734 s/b -734
+// CHECK: Real111:  1.51000000E+01 s/b  1.510000e+01
+// CHECK: Real112:  4.51330000E+01 s/b  4.513300e+01
+// CHECK: Real113: -3.86400000E+01 s/b -3.864000e+01
+// CHECK: Real114: -3.65810000E+01 s/b -3.658100e+01
+// CHECK: Real115:  3.55480000E+01 s/b  3.554800e+01
+// CHECK: Real116: -4.93984000E+01 s/b -4.939840e+01
+// CHECK: Real117: -4.40010000E+01 s/b -4.400100e+01
+// CHECK: Real118: -2.64122320E+01 s/b -2.641223e+01
+// CHECK: Real119: -1.48904140E+02 s/b -1.489041e+02
+// CHECK: Real120:  5.58563248E+02 s/b  5.585632e+02
+// CHECK: Real121: -5.22015662E+00 s/b -5.220157e+00
+// CHECK: Real122: -1.77216253E+01 s/b -1.772163e+01
+// CHECK: Real123:  4.27458238E+00 s/b  4.274582e+00
+// CHECK: Real124:  TRUE s/b true
+// CHECK: Real125: FALSE s/b false
+// CHECK: Real126:  TRUE s/b true
+// CHECK: Real127: FALSE s/b false
+// CHECK: Real128:  TRUE s/b true
+// CHECK: Real129:  TRUE s/b true
+// CHECK: Real130: FALSE s/b false
+// CHECK: Real131: FALSE s/b false
+// CHECK: Real132:  TRUE s/b true
+// CHECK: Real133:  TRUE s/b true
+// CHECK: Real134: FALSE s/b false
+// CHECK: Real135: FALSE s/b false
+// CHECK: Real136:  TRUE s/b true
+// CHECK: Real137:  TRUE s/b true
+// CHECK: Real138:  TRUE s/b true
+// CHECK: Real139: FALSE s/b false
+// CHECK: Real140: FALSE s/b false
+// CHECK: Real141:  TRUE s/b true
+// CHECK: Real142:  TRUE s/b true
+// CHECK: Real143:  TRUE s/b true
+// CHECK: Real144: FALSE s/b false
+// CHECK: Real145: FALSE s/b false
+// CHECK: Real146:  6.82300000E+00 s/b  6.823000e+00
+// CHECK: Real147   1.21257168E+05 s/b  1.212572e+05
+// CHECK: Real148:  9.42124497E-01 s/b  9.421146e-01
+// CHECK: Real149: -1.57067710E+00 s/b -1.570677e+00
+// CHECK: Real150:  4.17153925E-01 s/b  4.171539e-01
+// CHECK: Real151: -33 s/b -33
+// CHECK: Real152: -843 s/b -843
+// CHECK: Real153: -6244 s/b -6244
+// CHECK: Real154: -8.42200000E+01 s/b -8.422000e+01
+// CHECK: Real155:  8.42200000E+01 s/b  8.422000e+01
+// CHECK: Real156:  -4.33300000E+01 s/b -4.333000e+01
+// CHECK: Real157:  8.42200000E+01 s/b  8.422000e+01
+// CHECK: ******************* sets ******************************
+// CHECK: Set1:  10101010101010101010 s/b 10101010101010101010
+// CHECK: Set2:  1101110001 s/b 1101110001
+// CHECK: Set3:  0100010000 s/b 0100010000
+// CHECK: Set4:  0100001000 s/b 0100001000
+// CHECK: Set5:  FALSE s/b false
+// CHECK: Set6:   TRUE s/b true
+// CHECK: Set7:   TRUE s/b true
+// CHECK: Set8:  FALSE s/b false
+// CHECK: Set9:   TRUE s/b true
+// CHECK: Set10:  TRUE s/b true
+// CHECK: Set11: FALSE s/b false
+// CHECK: Set12:  TRUE s/b true
+// CHECK: Set13:  TRUE s/b true
+// CHECK: Set14: FALSE s/b false
+// CHECK: Set15: 0101010000 s/b 0101010000
+// CHECK: Set16: a_c_e_g_i_k_m_o_q_s_ s/b a_c_e_g_i_k_m_o_q_s_
+// CHECK: Set17: a_cd_fg___ s/b a_cd_fg___
+// CHECK: Set18: a______h__ s/b a______h__
+// CHECK: Set19: _b_______j s/b _b_______j
+// CHECK: Set20: FALSE s/b false
+// CHECK: Set21:  TRUE s/b true
+// CHECK: Set22:  TRUE s/b true
+// CHECK: Set23: FALSE s/b false
+// CHECK: Set24:  TRUE s/b true
+// CHECK: Set25:  TRUE s/b true
+// CHECK: Set26: FALSE s/b false
+// CHECK: Set27:  TRUE s/b true
+// CHECK: Set28:  TRUE s/b true
+// CHECK: Set29: FALSE s/b false
+// CHECK: Set30: a___e_____ s/b a___e_____
+// CHECK: Set31: 0101010101 s/b 0101010101
+// CHECK: Set32: 1101110001 s/b 1101110001
+// CHECK: Set33: 0100010000 s/b 0100010000
+// CHECK: Set34: 0100001000 s/b 0100001000
+// CHECK: Set35: FALSE s/b false
+// CHECK: Set36:  TRUE s/b true
+// CHECK: Set37:  TRUE s/b true
+// CHECK: Set38: FALSE s/b false
+// CHECK: Set39:  TRUE s/b true
+// CHECK: Set40:  TRUE s/b true
+// CHECK: Set41: FALSE s/b false
+// CHECK: Set42:  TRUE s/b true
+// CHECK: Set43:  TRUE s/b true
+// CHECK: Set44: FALSE s/b false
+// CHECK: Set45: 0110000000 s/b 0110000000
+// CHECK: Set46: 01 s/b 01
+// CHECK: Set47: 11 s/b 11
+// CHECK: Set48: 10 s/b 10
+// CHECK: Set49: 10 s/b 10
+// CHECK: Set50: FALSE s/b false
+// CHECK: Set51:  TRUE s/b true
+// CHECK: Set52:  TRUE s/b true
+// CHECK: Set53: FALSE s/b false
+// CHECK: Set54:  TRUE s/b true
+// CHECK: Set55:  TRUE s/b true
+// CHECK: Set56: FALSE s/b false
+// CHECK: Set57:  TRUE s/b true
+// CHECK: Set58:  TRUE s/b true
+// CHECK: Set59: FALSE s/b false
+// CHECK: Set60: 11 s/b 11
+// CHECK: set61:  TRUE s/b true
+// CHECK: ******************* Pointers ******************************
+// CHECK: Pointer1:   4594 s/b 4594
+// CHECK: Pointer2:    TRUE s/b  true
+// CHECK: Pointer3:   FALSE s/b false
+// CHECK: Pointer4:   p s/b p
+// CHECK: Pointer5:   5 s/b 5
+// CHECK: Pointer6:   3 s/b 3
+// CHECK: Pointer7:   17 s/b 17
+// CHECK: Pointer8:   1234.5678 s/b 1234.5678
+// CHECK: Pointer9:   my word is s/b my word is
+// CHECK: Pointer10:  20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Pointer11:   7234 y s/b 7234 y
+// CHECK: Pointer12:   _b_d____ij s/b _b_d____ij
+// CHECK: Pointer13:  3732 s/b 3732
+// CHECK: Pointer14:   TRUE s/b  true
+// CHECK: Pointer15:  FALSE s/b false
+// CHECK: Pointer16:   TRUE s/b true
+// CHECK: Pointer17:  FALSE s/b false
+// CHECK: Pointer18:  FALSE s/b false
+// CHECK: Pointer19:   TRUE s/b  true
+// CHECK: Pointer20:  done s/b done
+// CHECK: Pointer21:  Pointer22:  done s/b done
+// CHECK: Pointer23:  done s/b done
+// CHECK: Pointer24:  
+// CHECK:   1   2   3   4   5   6   7   8   9  10 
+// CHECK:  11  12  13  14  15  16  17  18  19  20 
+// CHECK:  21  22  23  24  25  26  27  28  29  30 
+// CHECK:  31  32  33  34  35  36  37  38  39  40 
+// CHECK:  41  42  43  44  45  46  47  48  49  50 
+// CHECK:  51  52  53  54  55  56  57  58  59  60 
+// CHECK:  61  62  63  64  65  66  67  68  69  70 
+// CHECK:  71  72  73  74  75  76  77  78  79  80 
+// CHECK:  81  82  83  84  85  86  87  88  89  90 
+// CHECK:  91  92  93  94  95  96  97  98  99 100 
+// CHECK: s/b
+// CHECK:   1   2   3   4   5   6   7   8   9  10
+// CHECK:  11  12  13  14  15  16  17  18  19  20
+// CHECK:  21  22  23  24  25  26  27  28  29  30
+// CHECK:  31  32  33  34  35  36  37  38  39  40
+// CHECK:  41  42  43  44  45  46  47  48  49  50
+// CHECK:  51  52  53  54  55  56  57  58  59  60
+// CHECK:  61  62  63  64  65  66  67  68  69  70
+// CHECK:  71  72  73  74  75  76  77  78  79  80
+// CHECK:  81  82  83  84  85  86  87  88  89  90
+// CHECK:  91  92  93  94  95  96  97  98  99  100
+// CHECK: Pointer25:  
+// CHECK:   1   2   3   4   5   6   7   8   9  10 
+// CHECK:  11  12  13  14  15  16  17  18  19  20 
+// CHECK:  21  22  23  24  25  26  27  28  29  30 
+// CHECK:  31  32  33  34  35  36  37  38  39  40 
+// CHECK:  41  42  43  44  45  46  47  48  49  50 
+// CHECK:  51  52  53  54  55  56  57  58  59  60 
+// CHECK:  61  62  63  64  65  66  67  68  69  70 
+// CHECK:  71  72  73  74  75  76  77  78  79  80 
+// CHECK:  81  82  83  84  85  86  87  88  89  90 
+// CHECK:  91  92  93  94  95  96  97  98  99 100 
+// CHECK: s/b
+// CHECK:   1   2   3   4   5   6   7   8   9  10
+// CHECK:  11  12  13  14  15  16  17  18  19  20
+// CHECK:  21  22  23  24  25  26  27  28  29  30
+// CHECK:  31  32  33  34  35  36  37  38  39  40
+// CHECK:  41  42  43  44  45  46  47  48  49  50
+// CHECK:  51  52  53  54  55  56  57  58  59  60
+// CHECK:  61  62  63  64  65  66  67  68  69  70
+// CHECK:  71  72  73  74  75  76  77  78  79  80
+// CHECK:  81  82  83  84  85  86  87  88  89  90
+// CHECK:  91  92  93  94  95  96  97  98  99  100
+// CHECK: ******************* arrays ******************************
+// CHECK: Array1:   20 19 18 17 16 15 14 13 12 11  s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array2:   20 19 18 17 16 15 14 13 12 11  s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array3:   20 19 18 17 16 15 14 13 12 11  s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array4:   20 19 18 17 16 15 14 13 12 11  s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array5:   FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE 
+// CHECK:     s/b:   false  true false  true false  true false  true false  true
+// CHECK: Array6:   FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE 
+// CHECK:     s/b:   false  true false  true false  true false  true false  true
+// CHECK: Array7:   20.12 19.12 18.12 17.12 16.12 15.12 14.12 13.12 12.12 11.12 
+// CHECK:     s/b:   20.12 19.12 18.12 17.12 16.12 15.12 14.12 13.12 12.12 11.12
+// CHECK: Array8:   20.12 19.12 18.12 17.12 16.12 15.12 14.12 13.12 12.12 11.12 
+// CHECK:     s/b:   20.12 19.12 18.12 17.12 16.12 15.12 14.12 13.12 12.12 11.12
+// CHECK: Array9:   k j i h g f e d c b s/b k j i h g f e d c b
+// CHECK: Array10:  k j i h g f e d c b s/b k j i h g f e d c b
+// CHECK: Array11:  p o n m l k j i h g s/b p o n m l k j i h g
+// CHECK: Array12:  p o n m l k j i h g s/b p o n m l k j i h g
+// CHECK: Array13:  9 8 7 6 5 4 3 2 1 0 s/b 9 8 7 6 5 4 3 2 1 0
+// CHECK: Array14:  9 8 7 6 5 4 3 2 1 0 s/b 9 8 7 6 5 4 3 2 1 0
+// CHECK: Array15:  5 4 3 2 s/b 5 4 3 2
+// CHECK: Array16:  5 4 3 2 s/b 5 4 3 2
+// CHECK: Array17:  k j i h g f e d c b s/b k j i h g f e d c b
+// CHECK: Array18:  k j i h g f e d c b s/b k j i h g f e d c b
+// CHECK: Array19:  20 k 19 j 18 i 17 h 16 g 15 f 14 e 13 d 12 c 11 b 
+// CHECK:      s/b:  20 k 19 j 18 i 17 h 16 g 15 f 14 e 13 d 12 c 11 b
+// CHECK: Array20:  20 k 19 j 18 i 17 h 16 g 15 f 14 e 13 d 12 c 11 b 
+// CHECK:      s/b:  20 k 19 j 18 i 17 h 16 g 15 f 14 e 13 d 12 c 11 b
+// CHECK: Array21:  20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array22:  20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array23:  20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array24:  20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array25:  11 10  s/b 11 10
+// CHECK: Array26:  11 10  s/b 11 10
+// CHECK: Array27:  j i h g f e d c b a  s/b  j i h g f e d c b a
+// CHECK: Array28:  j i h g f e d c b a  s/b  j i h g f e d c b a
+// CHECK: Array29:  j i h g f e d c b a  s/b  j i h g f e d c b a
+// CHECK: Array30:  j i h g f e d c b a  s/b  j i h g f e d c b a
+// CHECK: Array31:  9 8 7 6 5 4 3 2 1 0  s/b  9 8 7 6 5 4 3 2 1 0
+// CHECK: Array32:  9 8 7 6 5 4 3 2 1 0  s/b  9 8 7 6 5 4 3 2 1 0
+// CHECK: Array33:  5 4 3 2 1  s/b  5 4 3 2 1
+// CHECK: Array34:  5 4 3 2 1  s/b  5 4 3 2 1
+// CHECK: Array35:
+// CHECK:  0 10 20 30 40 50 60 70 80 90 
+// CHECK:  1 11 21 31 41 51 61 71 81 91 
+// CHECK:  2 12 22 32 42 52 62 72 82 92 
+// CHECK:  3 13 23 33 43 53 63 73 83 93 
+// CHECK:  4 14 24 34 44 54 64 74 84 94 
+// CHECK:  5 15 25 35 45 55 65 75 85 95 
+// CHECK:  6 16 26 36 46 56 66 76 86 96 
+// CHECK:  7 17 27 37 47 57 67 77 87 97 
+// CHECK:  8 18 28 38 48 58 68 78 88 98 
+// CHECK:  9 19 29 39 49 59 69 79 89 99 
+// CHECK: s/b
+// CHECK: 0 10 20 30 40 50 60 70 80 90
+// CHECK: 1 11 21 31 41 51 61 71 81 91
+// CHECK: 2 12 22 32 42 52 62 72 82 92
+// CHECK: 3 13 23 33 43 53 63 73 83 93
+// CHECK: 4 14 24 34 44 54 64 74 84 94
+// CHECK: 5 15 25 35 45 55 65 75 85 95
+// CHECK: 6 16 26 36 46 56 66 76 86 96
+// CHECK: 7 17 27 37 47 57 67 77 87 97
+// CHECK: 8 18 28 38 48 58 68 78 88 98
+// CHECK: 9 19 29 39 49 59 69 79 89 99
+// CHECK: Array36: 
+// CHECK: 63 62 61 60 59 58 57 56 
+// CHECK: 55 54 53 52 51 50 49 48 
+// CHECK: 47 46 45 44 43 42 41 40 
+// CHECK: 39 38 37 36 35 34 33 32 
+// CHECK: 31 30 29 28 27 26 25 24 
+// CHECK: 23 22 21 20 19 18 17 16 
+// CHECK: 15 14 13 12 11 10  9  8 
+// CHECK:  7  6  5  4  3  2  1  0 
+// CHECK: s/b:
+// CHECK: 63 62 61 60 59 58 57 56
+// CHECK: 55 54 53 52 51 50 49 48
+// CHECK: 47 46 45 44 43 42 41 40
+// CHECK: 39 38 37 36 35 34 33 32
+// CHECK: 31 30 29 28 27 26 25 24
+// CHECK: 23 22 21 20 19 18 17 16
+// CHECK: 15 14 13 12 11 10  9  8
+// CHECK:  7  6  5  4  3  2  1  0
+// CHECK: Array37: 
+// CHECK: hello, guy s/b hello, guy
+// CHECK: Array38: 
+// CHECK: 20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array39: 
+// CHECK: 63 62 61 60 59 58 57 56 
+// CHECK: 55 54 53 52 51 50 49 48 
+// CHECK: 47 46 45 44 43 42 41 40 
+// CHECK: 39 38 37 36 35 34 33 32 
+// CHECK: 31 30 29 28 27 26 25 24 
+// CHECK: 23 22 21 20 19 18 17 16 
+// CHECK: 15 14 13 12 11 10  9  8 
+// CHECK:  7  6  5  4  3  2  1  0 
+// CHECK: s/b:
+// CHECK: 63 62 61 60 59 58 57 56
+// CHECK: 55 54 53 52 51 50 49 48
+// CHECK: 47 46 45 44 43 42 41 40
+// CHECK: 39 38 37 36 35 34 33 32
+// CHECK: 31 30 29 28 27 26 25 24
+// CHECK: 23 22 21 20 19 18 17 16
+// CHECK: 15 14 13 12 11 10  9  8
+// CHECK:  7  6  5  4  3  2  1  0
+// CHECK: Array40: 
+// CHECK: 20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: Array41: 
+// CHECK: 30 29 28 27 26 25 24 23 22 21 s/b 30 29 28 27 26 25 24 23 22 21
+// CHECK: Array42: 
+// CHECK: 40 39 38 37 36 35 34 33 32 31 s/b 40 39 38 37 36 35 34 33 32 31
+// CHECK: Array43: 
+// CHECK: 22 21 20 19 18 17 16 15 14 13 s/b 22 21 20 19 18 17 16 15 14 13
+// CHECK: ******************* records ******************************
+// CHECK: Record1:   
+// CHECK: 64 FALSE j 1 3 12  4.54512000E-29 what ? who
+// CHECK: 21 22 23 24 25 26 27 28 29 30 
+// CHECK: 2324 y
+// CHECK: _bcde___i_
+// CHECK: 8454
+// CHECK: s/b:
+// CHECK: 64 false j 1 3 12  4.54512000e-29 what ? who
+// CHECK: 21 22 23 24 25 26 27 28 29 30
+// CHECK: 2324 y
+// CHECK: _bcde___i_
+// CHECK: 8454
+// CHECK: Record2:   
+// CHECK: 64 FALSE j 1 3 12  4.54512000E-29 what ? who
+// CHECK: 21 22 23 24 25 26 27 28 29 30 
+// CHECK: 2324 y
+// CHECK: _bcde___i_
+// CHECK: 8454
+// CHECK: s/b:
+// CHECK: 64 false j 1 3 12  4.54512000e-29 what ? who
+// CHECK: 21 22 23 24 25 26 27 28 29 30
+// CHECK: 2324 y
+// CHECK: _bcde___i_
+// CHECK: 8454
+// CHECK: Record3:   873 0 235 427 s/b 873 0 235 427
+// CHECK: Record4:   873 1  TRUE 427 s/b 873 1  true 427
+// CHECK: Record5:   873 2 f 427 s/b 873 2 f 427
+// CHECK: Record6:   873 3 8 427 s/b 873 3 8 427
+// CHECK: Record7:   873 4 3 427 s/b 873 4 3 427
+// CHECK: Record8:   873 5 12 427 s/b 873 5 12 427
+// CHECK: Record9:   873 6 8734.8389 427 s/b 873 6 8734.8389 427
+// CHECK: Record10:  873 7 this one ? 427 s/b 873 7 this one ? 427
+// CHECK: Record11:  873 8 20 19 18 17 16 15 14 13 12 11 427
+// CHECK:       s/b:  873 8 20 19 18 17 16 15 14 13 12 11 427
+// CHECK: Record12:  873 9 2387 t 427 s/b:  873 9 2387 t 427
+// CHECK: Record13:  873 10 _i_gfedcb_ 427
+// CHECK:       s/b:  873 10 _i_gfedcb_ 427
+// CHECK: Record14:  873 11 2394 427 s/b 873 11 2394 427
+// CHECK: Record15:  10 2343 s/b 10 2343
+// CHECK: Record16:  19  TRUE s/b 19  true
+// CHECK: Record17:   TRUE 2343 s/b  true 2343
+// CHECK: Record18:  FALSE  TRUE s/b false  true
+// CHECK: Record19:  2 2343 s/b 2 2343
+// CHECK: Record20:  7  TRUE s/b 7  true
+// CHECK: Record21:  3 2343 s/b 3 2343
+// CHECK: Record22:  4  TRUE s/b 4  true
+// CHECK: Record23:  1 2 3 4 5 6 7 8 9 10 s/b 1 2 3 4 5 6 7 8 9 10
+// CHECK: Record24:  10 9 8 7 6 5 4 3 2 1 s/b 10 9 8 7 6 5 4 3 2 1
+// CHECK: Record25:  10 9 8 7 6 5 4 3 2 76 s/b 10 9 8 7 6 5 4 3 2 76
+// CHECK: Record26:  1 g s/b 1 g
+// CHECK: Record27:  20 19 18 17 16 15 14 13 12 11 s/b 20 19 18 17 16 15 14 13 12 11
+// CHECK: ******************* files ******************************
+// CHECK: File1:   11 12 13 14 15 16 17 18 19 20 s/b 11 12 13 14 15 16 17 18 19 20
+// CHECK: File2:   11 12 13 14 15 16 17 18 19 20 s/b 11 12 13 14 15 16 17 18 19 20
+// CHECK: File3:    TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE 
+// CHECK:    s/b:    true false  true false  true false  true false  true false
+// CHECK: File4:    TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE 
+// CHECK:    s/b:    true false  true false  true false  true false  true false
+// CHECK: File5:   a b c d e f g h i j s/b a b c d e f g h i j
+// CHECK: File6:   a b c d e f g h i j s/b a b c d e f g h i j
+// CHECK: File7:   0 1 2 3 4 5 6 7 8 9 s/b 0 1 2 3 4 5 6 7 8 9
+// CHECK: File8:   0 1 2 3 4 5 6 7 8 9 s/b 0 1 2 3 4 5 6 7 8 9
+// CHECK: File9:
+// CHECK: 7384
+// CHECK: 8342
+// CHECK:  TRUE
+// CHECK: FALSE
+// CHECK: m
+// CHECK: q
+// CHECK:  1.23456780E+00
+// CHECK: 1.2345678
+// CHECK:  5.68943210E+01
+// CHECK: 0.93837632
+// CHECK: hi there !
+// CHECK: hi th
+// CHECK:      hi there !
+// CHECK: s/b:
+// CHECK: 7384
+// CHECK: 8342
+// CHECK:  true
+// CHECK: false
+// CHECK: m
+// CHECK: q
+// CHECK:  1.2345678000e+00
+// CHECK: 1.2345678
+// CHECK:  5.6894321000e+01
+// CHECK: 0.93837632
+// CHECK: hi there !
+// CHECK: hi th
+// CHECK:      hi there !
+// CHECK: file10:
+// CHECK: 7384
+// CHECK: 8342
+// CHECK: m
+// CHECK: q
+// CHECK:  1.23456780E+00
+// CHECK:  1.23456780E+00
+// CHECK:  5.68943210E+01
+// CHECK:  9.38376320E-01
+// CHECK: s/b:
+// CHECK: 7384
+// CHECK: 8342
+// CHECK: m
+// CHECK: q
+// CHECK:  1.2345678000e+00
+// CHECK:  1.2345678000e+00
+// CHECK:  5.6894321000e+01
+// CHECK:  9.3837632000e+01
+// CHECK: file11:
+// CHECK: 'how now<eoln>
+// CHECK: brown cow<eoln>
+// CHECK: ' s/b 'how now<eoln> brown cow<eoln> '
+// CHECK: file12:
+// CHECK: 'too much<eoln>
+// CHECK: too soon' s/b 'too much<eoln> too soon<eoln> '
+// CHECK: File13:   11 12 13 14 15 16 17 18 19 20 s/b 11 12 13 14 15 16 17 18 19 20
+// CHECK: File14:   11 12 13 14 15 16 17 18 19 20 s/b 11 12 13 14 15 16 17 18 19 20
+// CHECK: File15:    TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE 
+// CHECK:    s/b:    true false  true false  true false  true false  true false
+// CHECK: File16:    TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE  TRUE FALSE 
+// CHECK:    s/b:    true false  true false  true false  true false  true false
+// CHECK: File17:   a b c d e f g h i j s/b a b c d e f g h i j
+// CHECK: File18:   a b c d e f g h i j s/b a b c d e f g h i j
+// CHECK: File19:   0 1 2 3 4 5 6 7 8 9 s/b 0 1 2 3 4 5 6 7 8 9
+// CHECK: File20:   0 1 2 3 4 5 6 7 8 9 s/b 0 1 2 3 4 5 6 7 8 9
+// CHECK: File21:    s/b 50
+// CHECK: File22:   TRUE s/b true
+// CHECK: ************ Procedures and functions ******************
+// CHECK: ProcedureFunction1:   45 89 s/b 45 89
+// CHECK: ProcedureFunction2:   46 s/b 46
+// CHECK: ProcedureFunction3:   total junk s/b total junk
+// CHECK: ProcedureFunction4:   tota? junk s/b tota? junk
+// CHECK: total junk s/b total junk
+// CHECK: ProcedureFunction5:   35 s/b 35
+// CHECK: ProcedureFunction6:   10 9 8 6 5 4 3 2 1 78
+// CHECK: s/b:   10 9 8 6 5 4 3 2 1 78
+// CHECK: ProcedureFunction7:
+// CHECK: 93  TRUE k 7 4 10  3.14140000E+00 hello, guy
+// CHECK: 11 12 13 14 15 16 17 18 19 20 
+// CHECK: 64 FALSE j 1 3 12  4.54512000E-29 what ? who
+// CHECK: 21 22 23 24 25 26 27 28 29 30 
+// CHECK: 2324 y
+// CHECK: _bcde___i_
+// CHECK: 8454
+// CHECK: 23487 n FALSE
+// CHECK: help me123
+// CHECK: abcd___h__
+// CHECK: 734
+// CHECK: s/b:
+// CHECK: 93  true k 7 4 10  3.14140000e+00 hello, guy
+// CHECK: 11 12 13 14 15 16 17 18 19 20
+// CHECK: 64 false j 1 3 12  4.54500000e-29 what ? who
+// CHECK: 21 22 23 24 25 26 27 28 29 30
+// CHECK: 2324 y
+// CHECK: _bcde___i_
+// CHECK: 8454
+// CHECK: 23487 n false
+// CHECK: help me123
+// CHECK: abcd___h__
+// CHECK: 734
+// CHECK: ProcedureFunction8:   9834 8383 j 744 s/b 9834 8383 j 744
+// CHECK: ProcedureFunction9:   942 s/b 942
+// CHECK: ProcedureFunction10:   62 76 s/b 62 76
+// CHECK: ProcedureFunction11:   52 s/b 52
+// CHECK: ProcedureFunction12:   a s/b a
+// CHECK: ProcedureFunction13:   37 s/b 37

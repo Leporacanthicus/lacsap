@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program test;
 
 type
@@ -16,3 +17,4 @@ begin
       if i in sa + sb then write(i:2);
    writeln;
 end.
+// CHECK: 1 2 3 7 8 9

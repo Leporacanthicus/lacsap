@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program boolops;
 
 var
@@ -19,3 +20,9 @@ begin
    if not b or_else not bb("This should print") then
       writeln("We should not get here");
 end.
+// CHECK: This should print
+// CHECK: We should get here
+// CHECK-NOT: This should not print
+// CHECK: We should get here
+// CHECK: This should print
+// CHECK-NOT: We should not get here

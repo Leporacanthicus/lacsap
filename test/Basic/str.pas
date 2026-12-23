@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program str;
 
 type
@@ -56,3 +57,22 @@ begin
    writeln(length(str8));
    writeln(str9);
 end.
+// CHECK: same
+// CHECK: abc
+// CHECK: def
+// CHECK: abcdef
+// CHECK: abcdefghi
+// CHECK: tab
+// CHECK: ABCDEFGHIJKLMNOPQRSTUVWXYZ
+// CHECK: BCDEFGHIJKLMNOPQRSTU
+// CHECK: 20
+// CHECK: doremifasole
+
+
+
+
+
+
+
+
+

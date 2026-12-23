@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program testcases;
 
 
@@ -32,3 +33,17 @@ begin
    for i := -1 to 12 do
       numbertotext(i);
 end.   
+// CHECK: unknown
+// CHECK: zero
+// CHECK: one
+// CHECK: two
+// CHECK: three
+// CHECK: four
+// CHECK: five
+// CHECK: six
+// CHECK: seven
+// CHECK: eight
+// CHECK: nine
+// CHECK: ten
+// CHECK: unknown
+// CHECK: unknown

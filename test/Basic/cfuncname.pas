@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program cfuncname;
 
 (* Test to ensure we don't have name collisions with C function names *)
@@ -16,3 +17,4 @@ begin
    x := 3;
    writeln(strcpy(x,4):1)
 end.
+// CHECK: 12

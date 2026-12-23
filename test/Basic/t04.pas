@@ -1,5 +1,4 @@
-{ FLAG --field-widths=10 }
-
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program roman(output);
 
 { Borrowed from the Gnu Pascal tests }
@@ -49,3 +48,27 @@ begin
                 y := 2*y;
         until y > 5000
 end.
+// CHECK: 1 i
+// CHECK: 2 ii
+// CHECK: 4 iiii
+// CHECK: 8 viii
+// CHECK: 16 xvi
+// CHECK: 32 xxxii
+// CHECK: 64 lxiiii
+// CHECK: 128 cxxviii
+// CHECK: 256 cclvi
+// CHECK: 512 dxii
+// CHECK: 1024 mxxiiii
+// CHECK: 2048 mmxxxxviii
+// CHECK: 4096 mmmmlxxxxvi
+
+
+
+
+
+
+
+
+
+
+

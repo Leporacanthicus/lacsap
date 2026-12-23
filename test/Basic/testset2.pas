@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program testset2;
 Type  
   Day = (mon,tue,wed,thu,fri,sat,sun);  
@@ -49,3 +50,9 @@ begin
    PrintDays(W);
    PrintDays([]);
 end.
+// CHECK: [mon,tue,wed,thu,fri]
+// CHECK: [mon,tue]
+// CHECK: [mon,tue]
+// CHECK: [wed]
+// CHECK: [mon,tue,thu,fri]
+// CHECK: []

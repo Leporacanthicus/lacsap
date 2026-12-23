@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < ./%{s:stem}.in | FileCheck %s
 program a;
 
 var
@@ -16,3 +17,7 @@ begin
    readstr(str, a);
    writeln(a);
 end.
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: FALSE
+// CHECK: TRUE

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program variant;
 
 type
@@ -53,3 +54,5 @@ begin
    PrintPerson(p1);
    PrintPerson(p2);
 end.
+// CHECK: Jacob Adamson   is native.
+// CHECK Adam Jacobson   naturalized on  13 12 1982

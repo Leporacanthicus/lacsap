@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program flow_control;
 var
    i : integer;
@@ -26,3 +27,8 @@ begin
 
    writeln;
 end.
+// CHECK: 1
+// CHECK: 3
+// CHECK: 6
+// CHECK: 12345
+// CHECK: 54321

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in| FileCheck %s
 program rec;
 
 var
@@ -29,8 +30,8 @@ begin
 end; { g }
 
 begin
-   write('Enter a number:');
    readln(x);
    res := f(x);
    writeln('Calls to f:', fcalls:0, ' res=', res:0);
 end.
+// CHECK: Calls to f:15905 res=15905

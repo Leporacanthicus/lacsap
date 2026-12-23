@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program predsucc;
 
 
@@ -26,3 +27,12 @@ begin
    else
       writeln("Correct, b is white");
 end.   
+// CHECK: a=5
+// CHECK: a=2
+// CHECK: b=1
+// CHECK: b=4
+// CHECK: b=0
+// CHECK: Correct, b is white
+
+
+

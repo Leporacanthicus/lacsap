@@ -1,4 +1,0 @@
-abcde
-bcd
-ab
-anode

@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in| FileCheck %s
 program mergesort;
 
 type
@@ -75,3 +76,4 @@ begin
     
     diagnose(n,v);
 end.
+// CHECK: Mergesort did it's job well. All numbers are well sorted

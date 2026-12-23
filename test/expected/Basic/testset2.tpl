@@ -1,6 +1,0 @@
-[mon,tue,wed,thu,fri]
-[mon,tue]
-[mon,tue]
-[wed]
-[mon,tue,thu,fri]
-[]

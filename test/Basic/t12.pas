@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program records(output);
 
 { Borrowed from Gnu Pascal tests }
@@ -26,3 +27,5 @@ begin
         y.ip := 4;
         cprint(cadd(x, y));
 end.
+// CHECK: 4.00000000+  6.00000000i
+

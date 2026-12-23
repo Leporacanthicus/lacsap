@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program call;
 type
    arr5	=  array [0..4] of integer; 
@@ -123,3 +124,28 @@ begin
    test9(a);
    writeln(a[0]:1, a[1]:1, a[2]:1, a[3]:1, a[4]:1)
 end.
+// CHECK: test
+// CHECK: 23
+// CHECK: 34
+// CHECK: 45
+// CHECK: 56
+// CHECK: 67
+// CHECK: 78
+// CHECK: 25
+// CHECK: 1a
+// CHECK: 1a
+// CHECK: 123x
+// CHECK: 123x
+// CHECK: 1a
+// CHECK: 1a
+// CHECK: 123x
+// CHECK: 1a
+// CHECK: 12345
+// CHECK: 12345
+// CHECK: 1122334455
+// CHECK: 1122334455
+// CHECK: 12345
+// CHECK: 12345
+// CHECK: 1122334455
+// CHECK: 13243 31445
+// CHECK: 12345

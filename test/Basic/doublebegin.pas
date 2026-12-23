@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program double_begin;
 
 var
@@ -11,4 +12,7 @@ begin
    end;
    end;
 end.
-      
+// CHECK: 1
+// CHECK: 2
+// CHECK: 3
+// CHECK: 4

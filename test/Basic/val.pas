@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program k;
 
 const
@@ -17,3 +18,4 @@ begin
 
    writeln('V=', v, ' i=', i, ' r=', r:9:7);
 end.
+// CHECK: V=123456789012 i=12345 r=3.1415926

@@ -1,3 +1,4 @@
+// RUN: %lacsap --mcmodel=medium %s && ./%{s:stem} | FileCheck %s
 program big;
 
 const
@@ -22,3 +23,6 @@ begin
    writeln(a[6], "+", b[6], "=", c[6]);
    writeln(a[large], "+", b[large], "=", c[large]);
 end.
+// CHECK: 1+2=3
+// CHECK: 6+12=18
+// CHECK: 500000000+1000000000=1500000000

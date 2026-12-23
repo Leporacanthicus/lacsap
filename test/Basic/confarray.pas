@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program p;
 
 var
@@ -22,3 +23,23 @@ begin
    proc(v);
    proc(w);
 end.
+// CHECK: In Proc: l=1 h=10
+// CHECK: 1
+// CHECK: 2
+// CHECK: 3
+// CHECK: 4
+// CHECK: 5
+// CHECK: 6
+// CHECK: 7
+// CHECK: 8
+// CHECK: 9
+// CHECK: 10
+// CHECK: In Proc: l=5 h=12
+// CHECK: 15
+// CHECK: 18
+// CHECK: 21
+// CHECK: 24
+// CHECK: 27
+// CHECK: 30
+// CHECK: 33
+// CHECK: 36

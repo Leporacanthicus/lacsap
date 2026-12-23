@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program t2;
 
 procedure pp(procedure pp(a, b : integer));
@@ -33,4 +34,5 @@ begin
    pp(qq);
    pcf(pf, indy);
 end.
-      
+// CHECK: 12  13
+// CHECK: 9

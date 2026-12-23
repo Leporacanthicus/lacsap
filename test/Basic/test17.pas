@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program test_sl;
 var
    i : integer;
@@ -31,3 +32,9 @@ begin
    i := 100;
    proc_1
 end.
+// CHECK: 101
+// CHECK: 201
+// CHECK: 102
+// CHECK: 202
+// CHECK: 112
+// CHECK: 222

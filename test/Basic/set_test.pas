@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program settest;
 
 var
@@ -16,3 +17,5 @@ begin
 	 write(i:3);
    writeln;
 end.
+// CHECK: 1  3  9 17
+// CHECK: 1  2  3  4  5  6  7  8  9 10 11 12

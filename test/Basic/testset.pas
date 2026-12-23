@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program testset;
 
 type
@@ -25,8 +26,11 @@ begin
       c := c + [n mod 10];
    
    if not (d in a) then
-      write(d);
+      writeln(d);
 
    if d in ['A'..'Z'] then
       b := b - [d];
 end.
+// CHECK: c is an empty set
+// CHECK: B
+

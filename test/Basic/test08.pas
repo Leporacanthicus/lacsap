@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program bool_op;
 begin
    writeln(0 and 0:0);
@@ -31,3 +32,24 @@ begin
    writeln(true or_else not false);
    writeln(false or_else true);
 end.
+// CHECK: 0
+// CHECK: 0
+// CHECK: 0
+// CHECK: 1
+// CHECK: 0
+// CHECK: 0
+// CHECK: 2
+// CHECK: 1
+// CHECK: 3
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: FALSE
+// CHECK: TRUE
+// CHECK: TRUE

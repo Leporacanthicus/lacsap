@@ -1,3 +1,4 @@
+// RUN: %lacsap %s 2>&1 && ./%{s:stem} | FileCheck %s
 program arr;
 
 type
@@ -11,3 +12,4 @@ begin
    aa[Mon] := 7;
    writeln('aa[Mon]=', aa[Mon]);
 end.
+// CHECK: aa[Mon]=7

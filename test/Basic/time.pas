@@ -1,3 +1,4 @@
+// RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
 program time;
 
 var
@@ -13,3 +14,5 @@ begin
    writeln(time(ts));
    writeln(date(ts));
 end.
+// CHECK: 11:08:10
+// CHECK: 2004-04-15

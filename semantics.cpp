@@ -879,7 +879,11 @@ void TypeCheckVisitor::Check<ReadAST>(ReadAST* r)
 	{
 	    if (!llvm::isa<AddressableAST>(arg))
 	    {
-		Error(arg, "Invalid argument for Read/ReadLN - must be a variable-expression");
+		Error(arg, "Invalid argument for Read/ReadLN/ReadStr - must be a variable-expression");
+	    }
+	    if (llvm::isa<Types::PointerDecl>(arg->Type()))
+	    {
+		Error(arg, "Argument for Read/ReadStr/ReadLN should not be a pointer");
 	    }
 	    if (IsCompound(arg->Type()))
 	    {
@@ -907,6 +911,10 @@ void TypeCheckVisitor::Check<ReadAST>(ReadAST* r)
 	    if (!llvm::isa<VariableExprAST>(arg))
 	    {
 		Error(arg, "Invalid argument for read - must be a variable-expression");
+	    }
+	    else if (llvm::isa<Types::PointerDecl>(arg->Type()))
+	    {
+		Error(arg, "Argument for Read/ReadStr/ReadLN should not be a pointer");
 	    }
 	    else
 	    {
@@ -949,6 +957,10 @@ void TypeCheckVisitor::Check<WriteAST>(WriteAST* w)
 	for (auto arg : w->args)
 	{
 	    ExprAST* e = arg.expr;
+	    if (llvm::isa<Types::PointerDecl>(e->Type()))
+	    {
+		Error(e, "Argument for Write/WriteStr/WriteLN should not be a pointer");
+	    }
 	    if (IsCompound(e->Type()))
 	    {
 		bool bad = true;
@@ -992,7 +1004,11 @@ void TypeCheckVisitor::Check<WriteAST>(WriteAST* w)
 	{
 	    ExprAST* arg = w->args[0].expr;
 	    auto     fd = llvm::dyn_cast<Types::FileDecl>(w->dest->Type());
-	    if (!fd || !fd->SubType()->AssignableType(arg->Type()))
+	    if (llvm::isa<Types::PointerDecl>(arg->Type()))
+	    {
+		Error(arg, "Argument for Write/WriteStr/WriteLN should not be a pointer");
+	    }
+	    else if (!fd || !fd->SubType()->AssignableType(arg->Type()))
 	    {
 		Error(arg, "Write argument should match elements of the file");
 	    }

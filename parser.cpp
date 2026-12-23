@@ -4344,6 +4344,10 @@ ExprAST* Parser::ParseWrite()
 	}
 	dest = ccw.Dest();
 	args = ccw.Args();
+	if (kind != WriteAST::WriteKind::WriteLn && kind != WriteAST::WriteKind::WriteStr && args.size() == 0)
+	{
+	    return Error(loc, "Write must have arguments");
+	}
     }
     return new WriteAST(loc, dest, args, kind);
 }
@@ -4439,7 +4443,7 @@ ExprAST* Parser::ParseRead()
 	{
 	    return 0;
 	}
-	if (kind != ReadAST::ReadKind::ReadLn && args.size() == 0)
+	if (kind != ReadAST::ReadKind::ReadLn && kind != ReadAST::ReadKind::ReadStr && args.size() == 0)
 	{
 	    return Error(argLoc, "Read must have arguments");
 	}

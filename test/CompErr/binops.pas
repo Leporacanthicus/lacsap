@@ -18,4 +18,8 @@ begin
 // CHECK: [[@LINE-1]]:16: Error: Types for binary operation should not be CHARACTER
    writeln('a' shr 'b');
 // CHECK: [[@LINE-1]]:16: Error: Types for binary operation should not be CHARACTER
+   writeln(3.7 shr 1);
+// CHECK: [[@LINE-1]]:16: Error: Expression must be integral types on both sides
+   writeln(3.7 xor 5); 
+// CHECK: [[@LINE-1]]:16: Error: Expression must be integral types on both sides
 end.

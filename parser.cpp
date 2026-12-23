@@ -3760,18 +3760,18 @@ FunctionAST* Parser::ParseFunction(int level)
     {
 	if (!nameStack.Add(&v))
 	{
-	    return Error("Duplicate name '" + v.Name() + "'");
+	    return Error(loc, "Duplicate name '" + v.Name() + "'");
 	}
 	if (auto dty = llvm::dyn_cast<Types::DynArrayDecl>(v.Type()))
 	{
 	    Types::DynRangeDecl* dr = dty->Range();
 	    if (!nameStack.Add(new VarDef(dr->LowName(), dr->SubType())))
 	    {
-		return Error("Duplicate name '" + dr->LowName() + "'");
+		return Error(loc, "Duplicate name '" + dr->LowName() + "'");
 	    }
 	    if (!nameStack.Add(new VarDef(dr->HighName(), dr->SubType())))
 	    {
-		return Error("Duplicate name '" + dr->HighName() + "'");
+		return Error(loc, "Duplicate name '" + dr->HighName() + "'");
 	    }
 	}
     }

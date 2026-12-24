@@ -1684,7 +1684,8 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
 			names.push_back(name);
 			if (CurrentToken().GetToken() != Token::Colon && !Expect(Token::Comma, ExpectConsume))
 			{
-			    return 0;
+			    SkipPast(Token::End);
+			    return Error("Expected either : or ,");
 			}
 		    } while (!AcceptToken(Token::Colon));
 
@@ -1705,7 +1706,7 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
 			    {
 				if (n == f->Name())
 				{
-				    // TODO: Track location.
+				    SkipPast(Token::End);
 				    return Error("Duplicate field name '" + n + "' in record");
 				}
 			    }
@@ -1829,7 +1830,9 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 		CCNames ccv(Token::Colon);
 		if (!ParseSeparatedList(*this, ccv))
 		{
-		    return false;
+		    Location loc = CurrentToken().Loc();
+		    SkipPast(Token::End);
+		    return ErrorT(bool, loc, "Unable to parse record or class");
 		}
 		ICE_IF(ccv.Names().empty(), "Should have some names here...");
 		if (Types::TypeDecl* ty = ParseType("", NoForwarding))
@@ -1849,8 +1852,10 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 			{
 			    if (n == f->Name())
 			    {
-				// TODO: Needs better location.
-				return ErrorT(bool, "Duplicate field name '" + n + "' in record");
+				// TODO: Maybe needs better location.
+				Location loc = CurrentToken().Loc();
+				SkipPast(Token::End);
+				return ErrorT(bool, loc, "Duplicate field name '" + n + "' in record");
 			    }
 			}
 			bool isStatic = false;

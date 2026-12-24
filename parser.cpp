@@ -731,9 +731,10 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
     const Constants::ConstDecl* startC = ParseConstExpr({ Token::DotDot });
     if (startC)
     {
+	Location loc = CurrentToken().Loc();
 	if (!Expect(Token::DotDot, ExpectConsume))
 	{
-	    return Error("Expected '..' name");
+	    return Error("Expected '..'");
 	}
 
 	if (const Constants::ConstDecl* endC = ParseConstExpr({ endToken, altToken }))
@@ -742,10 +743,13 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 	    int64_t end = Constants::ToInt(endC);
 
 	    type = startC->Type();
-	    ICE_IF(type != endC->Type(), "Expect same type on both sides");
+	    if (type != endC->Type())
+	    {
+		return Error(loc, "Expect same type on both sides");
+	    }
 	    if (end < start)
 	    {
-		return Error("Invalid range specification");
+		return Error(loc, "Invalid range specification");
 	    }
 	    return new Types::RangeDecl(new Types::Range(start, end), type);
 	}
@@ -753,6 +757,7 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
     if (Expect(Token::Identifier, NoExpectConsume) && PeekToken().GetToken() == Token::DotDot)
     {
 	std::string lowName = GetIdentifier(ExpectConsume);
+	Location    loc = CurrentToken().Loc();
 	if (!Expect(Token::DotDot, ExpectConsume) || !Expect(Token::Identifier, NoExpectConsume))
 	{
 	    return 0;

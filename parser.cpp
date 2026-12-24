@@ -4038,34 +4038,50 @@ ExprAST* Parser::ParseCaseExpr()
 	}
 	else
 	{
-	    const Constants::ConstDecl* cd = ParseConstExpr({ Token::Comma, Token::Colon, Token::DotDot });
-	    int                         value = Constants::ToInt(cd);
-	    if (type)
+	    const Location loc = CurrentToken().Loc();
+	    if (const Constants::ConstDecl* cd = ParseConstExpr(
+	            { Token::Comma, Token::Colon, Token::DotDot }))
 	    {
-		if (type != cd->Type())
+		int value = Constants::ToInt(cd);
+		if (type)
 		{
-		    return Error("Expected case labels to have same type");
+		    if (type != cd->Type())
+		    {
+			return Error("Expected case labels to have same type");
+		    }
 		}
+		else
+		{
+		    type = cd->Type();
+		}
+
+		int end = value;
+		if (AcceptToken(Token::DotDot))
+		{
+		    if ((cd = ParseConstExpr({ Token::Comma, Token::Colon })))
+		    {
+			if (type != cd->Type())
+			{
+			    return Error("Expected case labels to have same type");
+			}
+			end = Constants::ToInt(cd);
+			if (end <= value)
+			{
+			    return Error("Expected case label range to be low..high");
+			}
+		    }
+		    else
+		    {
+			return Error("Case label with range is not valid constant");
+		    }
+		}
+		ranges.push_back({ value, end });
 	    }
 	    else
 	    {
-		type = cd->Type();
+		SkipPast(Token::End);
+		return Error(loc, "Malformed case-label");
 	    }
-	    int end = value;
-	    if (AcceptToken(Token::DotDot))
-	    {
-		cd = ParseConstExpr({ Token::Comma, Token::Colon });
-		if (type != cd->Type())
-		{
-		    return Error("Expected case labels to have same type");
-		}
-		end = Constants::ToInt(cd);
-		if (end <= value)
-		{
-		    return Error("Expected case label range to be low..high");
-		}
-	    }
-	    ranges.push_back({ value, end });
 	}
 
 	switch (CurrentToken().GetToken())

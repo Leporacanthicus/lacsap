@@ -3,11 +3,7 @@
 !File
 !Time
 !CompErr
-!expected
-!expected/Basic
-!expected/File
-!expected/Time
-!expected/CompErr
 *.dat
 *.err
 core.*
+.lit_test_times.txt

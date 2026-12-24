@@ -3684,12 +3684,16 @@ FunctionAST* Parser::ParseFunction(int level)
 
     Location      loc = PeekToken().Loc();
     PrototypeAST* proto = ParsePrototype(NamePolicy::Named);
-    if (!proto || !Expect(Token::Semicolon, ExpectConsume))
+    if (!proto)
     {
-	Error("Could not parse funciton or procedure prototype");
+	SkipPast(Token::End);
 	return 0;
     }
-
+    if (!Expect(Token::Semicolon, ExpectConsume))
+    {
+	SkipPast(Token::End);
+	return 0;
+    }
     const std::string& name = proto->Name();
     NamedObject*       nmObj = 0;
 

@@ -1342,6 +1342,7 @@ void Parser::ParseTypeDef()
     do
     {
 	std::string name = GetIdentifier(ExpectConsume);
+	const Location loc = CurrentToken().Loc();
 	if (name.empty())
 	{
 	    return;
@@ -1390,7 +1391,7 @@ void Parser::ParseTypeDef()
 	ICE_IF(!ty, "Expect to have parsed a type here");
 	if (!AddType(name, ty, restricted))
 	{
-	    Error("Name " + name + " is already in use");
+	    Error(loc, "Name " + name + " is already in use");
 	    return;
 	}
     } while (CurrentToken().GetToken() == Token::Identifier);

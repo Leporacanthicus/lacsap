@@ -780,7 +780,7 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 		{
 		    if (highDef->Type() != lowDef->Type())
 		    {
-			return Error("Expected same type for both high and low variable");
+			return Error(loc, "Expected same type for both high and low variable");
 		    }
 		    return new Types::SchemaRange(lowName, highName, type, schema);
 		}
@@ -793,7 +793,7 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 	    {
 		if (type != highDef->Type())
 		{
-		    return Error("Expected same type for both high and low variable");
+		    return Error(loc, "Expected same type for both high and low variable");
 		}
 		return new Types::DynRangeDecl(lowName, highName, type);
 	    }
@@ -1385,7 +1385,7 @@ void Parser::ParseTypeDef()
 	ICE_IF(!ty, "Expect to have parsed a type here");
 	if (!AddType(name, ty, restricted))
 	{
-	    Error("Name " + name + " is already in use.");
+	    Error("Name " + name + " is already in use");
 	    return;
 	}
     } while (CurrentToken().GetToken() == Token::Identifier);
@@ -1398,7 +1398,7 @@ void Parser::ParseTypeDef()
 	{
 	    if (llvm::isa<Types::ForwardDecl>(ty))
 	    {
-		Error("Forward declared type '" + name + "' is incomplete.");
+		Error("Forward declared type '" + name + "' is incomplete");
 		return;
 	    }
 	    p->SetSubType(ty);
@@ -1489,7 +1489,7 @@ Types::EnumDecl* Parser::ParseEnumDef()
 	{
 	    if (!nameStack.Add(new EnumDef(v.name, v.value, ty)))
 	    {
-		return Error("Enumerated value by name " + v.name + " already exists...");
+		return Error("Enumerated value by name " + v.name + " already exists");
 	    }
 	}
 	return ty;
@@ -3574,7 +3574,7 @@ PrototypeAST* Parser::ParsePrototype(Parser::NamePolicy nmPolicy)
 	CheckProtoMatch(fwdProto, funcName, args, resultType, ShortName(resultName));
 	if (*resultType != *fwdProto->Type())
 	{
-	    return Error("Forward declared function should have same return type as definition.");
+	    return Error("Forward declared function should have same return type as definition");
 	}
 	return fwdProto;
     }
@@ -3721,7 +3721,7 @@ FunctionAST* Parser::ParseFunction(int level)
 	    }
 	    if (!nameStack.Add(nmObj))
 	    {
-		return Error("Name '" + name + "' already exists...");
+		return Error("Name '" + name + "' already exists");
 	    }
 	}
 	if (AcceptToken(Token::Forward))
@@ -3846,7 +3846,7 @@ FunctionAST* Parser::ParseFunction(int level)
 	}
 
 	default:
-	    return Error("Unexpected token.");
+	    return Error("Unexpected token");
 	}
     }
     return 0;
@@ -4081,7 +4081,7 @@ ExprAST* Parser::ParseCaseExpr()
 	    break;
 
 	default:
-	    return Error("Syntax error: Expected ',' or ':' in case-statement.");
+	    return Error("Syntax error: Expected ',' or ':' in case-statement");
 	}
     } while (!AcceptToken(Token::End));
     return new CaseExprAST(loc, expr, labels, otherwise);
@@ -4627,7 +4627,7 @@ bool Parser::ParseInterface(InterfaceList& iList)
 	    FuncDef*         nmObj = new FuncDef(name, ty, proto);
 	    if (!nameStack.Add(nmObj))
 	    {
-		return ErrorT(bool, "Interface name '" + name + "' already exists in...");
+		return ErrorT(bool, "Interface name '" + name + "' already exists in");
 	    }
 	}
 	break;

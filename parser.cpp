@@ -391,7 +391,7 @@ void Parser::AssertToken(Token::TokenType type, const char* file, int line)
     if (CurrentToken().GetToken() != type)
     {
 	Token t(type);
-	Error(file, line, "Expected '" + t.TypeStr() + "', got '" + CurrentToken().ToString() + "'.");
+	Error(file, line, "Expected '" + t.TypeStr() + "', got '" + CurrentToken().ToString() + "'");
 	ICE("Unexpected token");
     }
     NextToken(file, line);

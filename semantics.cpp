@@ -210,7 +210,7 @@ Types::TypeDecl* TypeCheckVisitor::BinaryExprType(BinaryExprAST* b)
     {
 	if (!IsIntegral(lty))
 	{
-	    Error(b, "Left hand of 'in' expression should be integral type.");
+	    Error(b, "Left hand of 'in' expression should be integral type");
 	}
 
 	// Empty set always has the "right" type
@@ -235,7 +235,7 @@ Types::TypeDecl* TypeCheckVisitor::BinaryExprType(BinaryExprAST* b)
 	}
 	else
 	{
-	    Error(b, "Right hand of 'in' expression should be a set.");
+	    Error(b, "Right hand of 'in' expression should be a set");
 	}
 	return Types::Get<Types::BoolDecl>();
     }
@@ -528,7 +528,7 @@ static void UpdateSetType(Types::TypeDecl* lty, Types::TypeDecl* rty)
     auto rsty = llvm::dyn_cast<Types::SetDecl>(rty);
     if (lsty && rsty)
     {
-	ICE_IF(!lsty->GetRange() || !lsty->SubType(), "Expected left type to be well defined.");
+	ICE_IF(!lsty->GetRange() || !lsty->SubType(), "Expected left type to be well defined");
 
 	if (!rsty->GetRange())
 	{
@@ -985,7 +985,7 @@ void TypeCheckVisitor::Check<WriteAST>(WriteAST* w)
 		}
 		else if (!llvm::isa<Types::IntegerDecl>(arg.precision->Type()))
 		{
-		    Error(e, "Precision field should be integer.");
+		    Error(e, "Precision field should be integer");
 		}
 	    }
 	    if (arg.width && !llvm::isa<Types::IntegerDecl>(arg.width->Type()))

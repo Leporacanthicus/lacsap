@@ -156,7 +156,7 @@ static int Compile(const std::string& fileName)
     ExprAST* ast = p.Parse(ParserType::Program);
     if (int e = p.GetErrors())
     {
-	std::cerr << "Errors in parsing: " << e << ".\nExiting..." << std::endl;
+	std::cerr << "Errors in parsing: " << e << std::endl;
 	return 1;
     }
 
@@ -167,7 +167,7 @@ static int Compile(const std::string& fileName)
 
     if (int e = sema.GetErrors())
     {
-	std::cerr << "Errors in analysis: " << e << ".\nExiting..." << std::endl;
+	std::cerr << "Errors in analysis: " << e << std::endl;
 	return 1;
     }
 

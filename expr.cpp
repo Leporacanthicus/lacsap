@@ -1995,7 +1995,7 @@ void PrototypeAST::CreateArgumentAlloca()
 	llvm::AllocaInst* a = CreateAlloca(llvmFunc, VarDef(resname, type));
 	if (!variables.Add(resname, a))
 	{
-	    Error(this, "Duplicate function result name '" + resname + "'.");
+	    Error(this, "Duplicate function result name '" + resname + "'");
 	}
     }
 }

@@ -124,11 +124,11 @@ public:
                          const std::vector<VarDef>& args, const Types::TypeDecl* resultType,
                          const std::string& resultName);
 
+    // Constand definitions
     ExprAST* ConstDeclToExpr(const Location& loc, Types::TypeDecl* ty, const Constants::ConstDecl* c);
     ExprAST* ParseInitValue(Types::TypeDecl* ty);
 
-    // Type declarations and defintitions
-    void  ParseTypeDef();
+    void  ParseOneConstant();
     void  ParseConstDef();
     Token TranslateToken(const Token& token);
 
@@ -147,6 +147,9 @@ public:
     Types::Schema*        ParseSchemaVars();
     Types::TypeDecl*      ExpandSchema(Types::TypeDecl* ty);
 
+    // Type declarations and defintitions
+    void                ParseTypeDef();
+    void                ParseOneType(std::vector<Types::PointerDecl*>& incomplete);
     Types::TypeDecl*    ParseSimpleType(bool errOnNoType);
     Types::ClassDecl*   ParseClassDecl(const std::string& name);
     Types::TypeDecl* ParseType(const std::string& name, Forwarding maybeForwarded, Types::Schema* schema = 0);
@@ -1240,58 +1243,78 @@ const Constants::ConstDecl* Parser::ParseConstExpr(const TerminatorList& termina
     return cd;
 }
 
-void Parser::ParseConstDef()
+void Parser::ParseOneConstant()
 {
-    AssertToken(Token::Const);
-    do
+    std::string nm = GetIdentifier(ExpectConsume);
+    if (nm.empty())
     {
-	std::string nm = GetIdentifier(ExpectConsume);
-	if (nm.empty())
+	return;
+    }
+    if (!Expect(Token::Equal, ExpectConsume))
+    {
+	return;
+    }
+    std::string val = GetIdentifier(NoExpectConsume);
+    if (Types::TypeDecl* ty = GetTypeDecl(val))
+    {
+	AssertToken(Token::Identifier);
+	if (auto init = ParseInitValue(ty))
 	{
-	    return;
-	}
-	if (!Expect(Token::Equal, ExpectConsume))
-	{
-	    return;
-	}
-	std::string val = GetIdentifier(NoExpectConsume);
-	if (Types::TypeDecl* ty = GetTypeDecl(val))
-	{
-	    AssertToken(Token::Identifier);
-	    if (auto init = ParseInitValue(ty))
+	    if (!AddConst(nm, new Constants::CompoundConstDecl(CurrentToken().Loc(), ty, init)))
 	    {
-		if (!AddConst(nm, new Constants::CompoundConstDecl(CurrentToken().Loc(), ty, init)))
-		{
-		    return;
-		}
-		if (!Expect(Token::Semicolon, ExpectConsume))
-		{
-		    return;
-		}
-		continue;
+		return;
 	    }
-	    else
+	    if (!Expect(Token::Semicolon, ExpectConsume))
 	    {
-		Error("Unexpected constant content?");
 		return;
 	    }
 	}
+	else
+	{
+	    Error("Unexpected constant content");
+	    return;
+	}
+    }
+    else
+    {
 	const Constants::ConstDecl* cd = ParseConstExpr({ Token::Semicolon });
 	if (!cd)
 	{
 	    Error("Invalid constant value");
+	    SkipPast(Token::Semicolon);
 	    return;
 	}
 	if (!AddConst(nm, cd))
 	{
 	    Error("Duplicate constant declaration");
+	    SkipPast(Token::Semicolon);
 	    return;
 	}
 	if (!Expect(Token::Semicolon, ExpectConsume))
 	{
 	    return;
 	}
-    } while (CurrentToken().GetToken() == Token::Identifier);
+    }
+}
+
+void Parser::ParseConstDef()
+{
+    std::vector<Token::TokenType> terminators = { Token::Begin,         Token::Type,      Token::Const,
+	                                          Token::Var,           Token::Procedure, Token::Function,
+	                                          Token::Implementation };
+    Token::TokenType              t;
+    AssertToken(Token::Const);
+    do
+    {
+	ParseOneConstant();
+	t = CurrentToken().GetToken();
+	if (t != Token::Identifier && !In(t, terminators))
+	{
+	    Location loc = CurrentToken().Loc();
+	    SkipPast(Token::Semicolon);
+	    Error(loc, "Unexpected token in constant declaration");
+	}
+    } while (t == Token::Identifier);
 }
 
 Types::Schema* Parser::ParseSchemaVars()
@@ -1340,67 +1363,84 @@ Types::Schema* Parser::ParseSchemaVars()
     return new Types::Schema(args);
 }
 
+void Parser::ParseOneType(std::vector<Types::PointerDecl*>& incomplete)
+{
+    std::string    name = GetIdentifier(ExpectConsume);
+    const Location loc = CurrentToken().Loc();
+    if (name.empty())
+    {
+	return;
+    }
+    Types::Schema* schema = 0;
+    if (AcceptToken(Token::LeftParen))
+    {
+	if (!(schema = ParseSchemaVars()))
+	{
+	    return;
+	}
+    }
+    if (!Expect(Token::Equal, ExpectConsume))
+    {
+	return;
+    }
+    bool             restricted = AcceptToken(Token::Restricted);
+    Types::TypeDecl* ty = 0;
+    if ((ty = ParseType(name, AllowForwarding, schema)))
+    {
+	if (CurrentToken().GetToken() == Token::LeftSquare || AcceptToken(Token::Value))
+	{
+	    ExprAST* init = ParseInitValue(ty);
+	    if (!init)
+	    {
+		return;
+	    }
+	    ty = Types::CloneWithInit(ty, init);
+	}
+	auto pty = llvm::dyn_cast<Types::PointerDecl>(ty);
+	if (pty && pty->IsIncomplete())
+	{
+	    incomplete.push_back(pty);
+	}
+	if (!Expect(Token::Semicolon, ExpectConsume))
+	{
+	    return;
+	}
+    }
+    else
+    {
+	SkipPast(Token::Semicolon);
+	return;
+    }
+
+    ICE_IF(!ty, "Expect to have parsed a type here");
+    if (!AddType(name, ty, restricted))
+    {
+	Error(loc, "Name '" + name + "' is already defined");
+	return;
+    }
+}
+
 // Deal with type name = ... defintions
 void Parser::ParseTypeDef()
 {
     std::vector<Types::PointerDecl*> incomplete;
     AssertToken(Token::Type);
+    std::vector<Token::TokenType> terminators = { Token::Begin,         Token::Type,      Token::Const,
+	                                          Token::Var,           Token::Procedure, Token::Function,
+	                                          Token::Implementation };
+    Token::TokenType              t;
     do
     {
-	std::string name = GetIdentifier(ExpectConsume);
-	const Location loc = CurrentToken().Loc();
-	if (name.empty())
+	ParseOneType(incomplete);
+
+	t = CurrentToken().GetToken();
+	if (t != Token::Identifier && !In(t, terminators))
 	{
-	    return;
+	    Location loc = CurrentToken().Loc();
+	    SkipPast(Token::Semicolon);
+	    Error(loc, "Unexpected token in type definition");
 	}
-	Types::Schema* schema = 0;
-	if (AcceptToken(Token::LeftParen))
-	{
-	    if (!(schema = ParseSchemaVars()))
-	    {
-		return;
-	    }
-	}
-	if (!Expect(Token::Equal, ExpectConsume))
-	{
-	    return;
-	}
-	bool restricted = AcceptToken(Token::Restricted);
-	Types::TypeDecl* ty = 0;
-	{
-	    if ((ty = ParseType(name, AllowForwarding, schema)))
-	    {
-		if (CurrentToken().GetToken() == Token::LeftSquare || AcceptToken(Token::Value))
-		{
-		    ExprAST* init = ParseInitValue(ty);
-		    if (!init)
-		    {
-			return;
-		    }
-		    ty = Types::CloneWithInit(ty, init);
-		}
-		auto pty = llvm::dyn_cast<Types::PointerDecl>(ty);
-		if (pty && pty->IsIncomplete())
-		{
-		    incomplete.push_back(pty);
-		}
-		if (!Expect(Token::Semicolon, ExpectConsume))
-		{
-		    return;
-		}
-	    }
-	    else
-	    {
-		return;
-	    }
-	}
-	ICE_IF(!ty, "Expect to have parsed a type here");
-	if (!AddType(name, ty, restricted))
-	{
-	    Error(loc, "Name '" + name + "' is already defined");
-	    return;
-	}
-    } while (CurrentToken().GetToken() == Token::Identifier);
+    } while (t == Token::Identifier);
 
     // Now fix up any incomplete types...
     for (auto p : incomplete)

@@ -424,6 +424,12 @@ bool Parser::AcceptToken(Token::TokenType type, const char* file, int line)
 #define Error(a, ...) Error(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
 #define ErrorT(T, a, ...) Error<T>(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
 
+template<typename T, typename V>
+bool In(const T& needle, const V& haystack)
+{
+    return std::find(haystack.begin(), haystack.end(), needle) != haystack.end();
+}
+
 void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
 {
     bool done = false;
@@ -431,7 +437,7 @@ void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
     {
 	Token::TokenType t = CurrentToken().GetToken();
 
-	if (std::find(ttList.begin(), ttList.end(), t) != ttList.end())
+	if (In(t, ttList))
 	{
 	    done = true;
 	}
@@ -1391,7 +1397,7 @@ void Parser::ParseTypeDef()
 	ICE_IF(!ty, "Expect to have parsed a type here");
 	if (!AddType(name, ty, restricted))
 	{
-	    Error(loc, "Name " + name + " is already in use");
+	    Error(loc, "Name '" + name + "' is already defined");
 	    return;
 	}
     } while (CurrentToken().GetToken() == Token::Identifier);
@@ -1424,13 +1430,15 @@ public:
     CCNames(Token::TokenType e) : ListConsumer{ Token::Comma, e, ListConsumer::AllowEmpty::No } {}
     bool Consume(Parser& parser)
     {
+	const Location loc = parser.CurrentToken().Loc();
 	std::string name = parser.GetIdentifier(ExpectConsume);
 	if (!name.empty())
 	{
 	    names.push_back(name);
 	    return true;
 	}
-	return false;
+	parser.SkipTo(Token::Semicolon);
+	return parser.ErrorT(bool, loc, "Expected identifier");
     }
     std::vector<std::string>& Names() { return names; }
 
@@ -3326,6 +3334,10 @@ VarDeclAST* Parser::ParseVarDecls()
     AssertToken(Token::Var);
 
     std::vector<VarDef> varList;
+    std::vector<Token::TokenType> terminators = { Token::Begin,         Token::Type,      Token::Const,
+	                                          Token::Var,           Token::Procedure, Token::Function,
+	                                          Token::Implementation };
+    Token::TokenType              t;
     do
     {
 	bool    good = false;
@@ -3364,7 +3376,14 @@ VarDeclAST* Parser::ParseVarDecls()
 	{
 	    return 0;
 	}
-    } while (CurrentToken().GetToken() == Token::Identifier);
+	t = CurrentToken().GetToken();
+	if (t != Token::Identifier && !In(t, terminators))
+	{
+	    Location loc = CurrentToken().Loc();
+	    SkipPast(Token::Semicolon);
+	    return Error(loc, "Unexpected token in variable declaration");
+	}
+    } while (t == Token::Identifier);
 
     return new VarDeclAST(CurrentToken().Loc(), varList);
 }

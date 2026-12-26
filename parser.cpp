@@ -444,6 +444,10 @@ void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
 	{
 	    done = true;
 	}
+	else if (t == Token::EndOfFile)
+	{
+	    done = true;
+	}
 	else
 	{
 	    NextToken();
@@ -1299,9 +1303,10 @@ void Parser::ParseOneConstant()
 
 void Parser::ParseConstDef()
 {
-    std::vector<Token::TokenType> terminators = { Token::Begin,         Token::Type,      Token::Const,
-	                                          Token::Var,           Token::Procedure, Token::Function,
-	                                          Token::Implementation };
+    std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
+	                                          Token::Const,          Token::Var,
+	                                          Token::Procedure,      Token::Function,
+	                                          Token::Implementation, Token::EndOfFile };
     Token::TokenType              t;
     AssertToken(Token::Const);
     do
@@ -1425,9 +1430,10 @@ void Parser::ParseTypeDef()
 {
     std::vector<Types::PointerDecl*> incomplete;
     AssertToken(Token::Type);
-    std::vector<Token::TokenType> terminators = { Token::Begin,         Token::Type,      Token::Const,
-	                                          Token::Var,           Token::Procedure, Token::Function,
-	                                          Token::Implementation };
+    std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
+	                                          Token::Const,          Token::Var,
+	                                          Token::Procedure,      Token::Function,
+	                                          Token::Implementation, Token::EndOfFile };
     Token::TokenType              t;
     do
     {
@@ -3374,9 +3380,10 @@ VarDeclAST* Parser::ParseVarDecls()
     AssertToken(Token::Var);
 
     std::vector<VarDef> varList;
-    std::vector<Token::TokenType> terminators = { Token::Begin,         Token::Type,      Token::Const,
-	                                          Token::Var,           Token::Procedure, Token::Function,
-	                                          Token::Implementation };
+    std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
+	                                          Token::Const,          Token::Var,
+	                                          Token::Procedure,      Token::Function,
+	                                          Token::Implementation, Token::EndOfFile };
     Token::TokenType              t;
     do
     {
@@ -4778,7 +4785,7 @@ ExprAST* Parser::ParseUnit(ParserType type)
 	switch (CurrentToken().GetToken())
 	{
 	case Token::EndOfFile:
-	    return Error("Unexpected end of file");
+	    return Error(Location{}, "Unexpected end of file");
 
 	case Token::Uses:
 	    curAst = ParseUses();

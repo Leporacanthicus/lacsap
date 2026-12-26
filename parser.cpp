@@ -63,6 +63,7 @@ public:
     const Token&     CurrentToken() const;
     void             NextToken(const char* file, int line);
     const Token&     PeekToken(const char* file, int line);
+    const Token&     LastToken() const;
     void             SkipTo(const std::vector<Token::TokenType>& ttList);
     void             SkipTo(Token::TokenType tt) { SkipTo(std::vector<Token::TokenType>{ tt }); }
     void             SkipPast(const std::vector<Token::TokenType>& ttList);
@@ -212,6 +213,7 @@ public:
 
 private:
     Lexer                     lexer;
+    Token                     lastToken;
     Token                     curToken;
     Token                     nextToken;
     bool                      nextTokenValid;
@@ -311,8 +313,14 @@ const Token& Parser::CurrentToken() const
     return curToken;
 }
 
+const Token& Parser::LastToken() const
+{
+    return lastToken;
+}
+
 void Parser::NextToken(const char* file, int line)
 {
+    lastToken = curToken;
     if (nextTokenValid)
     {
 	curToken = nextToken;
@@ -364,10 +372,11 @@ std::string Parser::GetIdentifier(const char* file, int line, ExpectConsuming co
 
 bool Parser::Expect(Token::TokenType type, ExpectConsuming consumption, const char* file, int line)
 {
+    Location loc = LastToken().Loc();
     if (CurrentToken().GetToken() != type)
     {
 	Token t(type);
-	return Error<bool>(file, line,
+	return Error<bool>(file, line, loc,
 	                   "Expected '" + t.TypeStr() + "', got '" + CurrentToken().TypeStr() + "'");
     }
     if (consumption == ExpectConsume)
@@ -1930,6 +1939,7 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 		}
 		if (!ExpectSemicolonOrEnd())
 		{
+		    SkipPast({ Token::Semicolon, Token::End });
 		    return false;
 		}
 	    }

@@ -7,7 +7,8 @@ type c = class
 	 end;
 
 procedure c.p
-// CHECK: [[@LINE]]:1: Error: Expected ';', got 'begin'
+// CHECK: [[@LINE-1]]:14: Error: Expected ';', got 'begin'
+// CHECK-NOT: Error:
 begin
    writeln("in p");
 end;

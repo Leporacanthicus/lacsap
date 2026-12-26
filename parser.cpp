@@ -110,6 +110,7 @@ public:
 
     // Statements, blocks and calls
     ExprAST*      ParseStatement();
+    void          ParseOneVarDecl(std::vector<VarDef>& varList);
     VarDeclAST*   ParseVarDecls();
     BlockAST*     ParseBlock(Location& endLoc);
     FunctionAST*  ParseFunction(int level);
@@ -3384,6 +3385,42 @@ ExprAST* Parser::ParseInitValue(Types::TypeDecl* ty)
     return 0;
 }
 
+void Parser::ParseOneVarDecl(std::vector<VarDef>& varList)
+{
+    CCNames ccv(Token::Colon);
+    if (ParseSeparatedList(*this, ccv))
+    {
+	if (Types::TypeDecl* type = ParseType("", NoForwarding))
+	{
+	    for (auto n : ccv.Names())
+	    {
+		VarDef v(n, type);
+		varList.push_back(v);
+		if (!nameStack.Add(new VarDef(v)))
+		{
+		    Error("Name '" + n + "' is already defined");
+		    return;
+		}
+	    }
+	    ExprAST* init = 0;
+	    if (AcceptToken(Token::Value))
+	    {
+		init = ParseInitValue(type);
+		if (!init)
+		{
+		    return;
+		}
+	    }
+	    else
+	    {
+		init = type->Init();
+	    }
+	    varList.back().SetInit(init);
+	    Expect(Token::Semicolon, ExpectConsume);
+	}
+    }
+}
+
 VarDeclAST* Parser::ParseVarDecls()
 {
     TRACE();
@@ -3397,42 +3434,7 @@ VarDeclAST* Parser::ParseVarDecls()
     Token::TokenType              t;
     do
     {
-	bool    good = false;
-	CCNames ccv(Token::Colon);
-	if (ParseSeparatedList(*this, ccv))
-	{
-	    if (Types::TypeDecl* type = ParseType("", NoForwarding))
-	    {
-		for (auto n : ccv.Names())
-		{
-		    VarDef v(n, type);
-		    varList.push_back(v);
-		    if (!nameStack.Add(new VarDef(v)))
-		    {
-			return Error("Name '" + n + "' is already defined");
-		    }
-		}
-		ExprAST* init = 0;
-		if (AcceptToken(Token::Value))
-		{
-		    init = ParseInitValue(type);
-		    if (!init)
-		    {
-			return 0;
-		    }
-		}
-		else
-		{
-		    init = type->Init();
-		}
-		varList.back().SetInit(init);
-		good = Expect(Token::Semicolon, ExpectConsume);
-	    }
-	}
-	if (!good)
-	{
-	    return 0;
-	}
+	ParseOneVarDecl(varList);
 	t = CurrentToken().GetToken();
 	if (t != Token::Identifier && !In(t, terminators))
 	{

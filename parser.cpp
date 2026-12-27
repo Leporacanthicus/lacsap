@@ -69,6 +69,10 @@ public:
     void             SkipPast(const std::vector<Token::TokenType>& ttList);
     void             SkipPast(Token::TokenType tt) { SkipPast(std::vector<Token::TokenType>{ tt }); }
 
+    // Helper function
+    template<typename FN>
+    void IterateOverDeclarations(const std::string& description, FN func);
+
     // Simple expression parsing
     ExprAST* ParseExpression();
     ExprAST* ParseExprElement();
@@ -469,6 +473,28 @@ void Parser::SkipPast(const std::vector<Token::TokenType>& ttList)
 {
     SkipTo(ttList);
     NextToken();
+}
+
+template<typename FN>
+void Parser::IterateOverDeclarations(const std::string& description, FN func)
+{
+    static const std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
+	                                                       Token::Const,          Token::Var,
+	                                                       Token::Procedure,      Token::Function,
+	                                                       Token::Implementation, Token::EndOfFile };
+    Token::TokenType                           t;
+
+    do
+    {
+	func();
+	t = CurrentToken().GetToken();
+	if (t != Token::Identifier && !In(t, terminators))
+	{
+	    Location loc = CurrentToken().Loc();
+	    SkipPast(Token::Semicolon);
+	    Error(loc, "Unexpected token in " + description + " declaration");
+	}
+    } while (t == Token::Identifier);
 }
 
 Types::TypeDecl* Parser::GetTypeDecl(const std::string& name)
@@ -1313,23 +1339,8 @@ void Parser::ParseOneConstant()
 
 void Parser::ParseConstDef()
 {
-    std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
-	                                          Token::Const,          Token::Var,
-	                                          Token::Procedure,      Token::Function,
-	                                          Token::Implementation, Token::EndOfFile };
-    Token::TokenType              t;
     AssertToken(Token::Const);
-    do
-    {
-	ParseOneConstant();
-	t = CurrentToken().GetToken();
-	if (t != Token::Identifier && !In(t, terminators))
-	{
-	    Location loc = CurrentToken().Loc();
-	    SkipPast(Token::Semicolon);
-	    Error(loc, "Unexpected token in constant declaration");
-	}
-    } while (t == Token::Identifier);
+    IterateOverDeclarations("constant", [this]() { Parser::ParseOneConstant(); });
 }
 
 Types::Schema* Parser::ParseSchemaVars()
@@ -1440,23 +1451,7 @@ void Parser::ParseTypeDef()
 {
     std::vector<Types::PointerDecl*> incomplete;
     AssertToken(Token::Type);
-    std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
-	                                          Token::Const,          Token::Var,
-	                                          Token::Procedure,      Token::Function,
-	                                          Token::Implementation, Token::EndOfFile };
-    Token::TokenType              t;
-    do
-    {
-	ParseOneType(incomplete);
-
-	t = CurrentToken().GetToken();
-	if (t != Token::Identifier && !In(t, terminators))
-	{
-	    Location loc = CurrentToken().Loc();
-	    SkipPast(Token::Semicolon);
-	    Error(loc, "Unexpected token in type definition");
-	}
-    } while (t == Token::Identifier);
+    IterateOverDeclarations("type", [&incomplete, this]() { ParseOneType(incomplete); });
 
     // Now fix up any incomplete types...
     for (auto p : incomplete)
@@ -3427,22 +3422,7 @@ VarDeclAST* Parser::ParseVarDecls()
     AssertToken(Token::Var);
 
     std::vector<VarDef> varList;
-    std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
-	                                          Token::Const,          Token::Var,
-	                                          Token::Procedure,      Token::Function,
-	                                          Token::Implementation, Token::EndOfFile };
-    Token::TokenType              t;
-    do
-    {
-	ParseOneVarDecl(varList);
-	t = CurrentToken().GetToken();
-	if (t != Token::Identifier && !In(t, terminators))
-	{
-	    Location loc = CurrentToken().Loc();
-	    SkipPast(Token::Semicolon);
-	    return Error(loc, "Unexpected token in variable declaration");
-	}
-    } while (t == Token::Identifier);
+    IterateOverDeclarations("variable", [&varList, this]() { ParseOneVarDecl(varList); });
 
     return new VarDeclAST(CurrentToken().Loc(), varList);
 }
@@ -4765,6 +4745,7 @@ bool Parser::ParseInterface(InterfaceList& iList)
 
 void Parser::ParseImports()
 {
+    // TODO: This is imcomplete
     AssertToken(Token::Import);
     while (AcceptToken(Token::Identifier))
     {

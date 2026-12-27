@@ -111,8 +111,8 @@ static void CreateObject(llvm::Module* module, const std::string& objname)
     Out->keep();
 }
 
-std::string replace_ext(const std::string& origName, const std::string& expectedExt,
-                        const std::string& newExt)
+static std::string replace_ext(const std::string& origName, const std::string& expectedExt,
+                               const std::string& newExt)
 {
     if (origName.substr(origName.size() - expectedExt.size()) != expectedExt)
     {
@@ -122,76 +122,89 @@ std::string replace_ext(const std::string& origName, const std::string& expected
     return origName.substr(0, origName.size() - expectedExt.size()) + newExt;
 }
 
-bool CreateBinary(llvm::Module* module, const std::string& filename, EmitType emit)
+static bool CreateExeFile(llvm::Module* module, const std::string& filename)
 {
-    TIME_TRACE();
-    if (emit == Exe)
-    {
-	std::string objname = replace_ext(filename, ".pas", ".o");
-	std::string exename = replace_ext(filename, ".pas", "");
-	std::string modelStr;
+    std::string objname = (outFileName.empty()) ? replace_ext(filename, ".pas", ".o") : outFileName + ".o";
+    std::string exename = replace_ext(objname, ".o", "");
+    std::string modelStr;
 
 // Order matters here: clang, being gcc-compatible, will have __GNUC__ defined.
 #ifdef __clang__
-	std::string compiler = "clang";
+    std::string compiler = "clang";
 #elif defined(__GNUC__)
-	std::string compiler = "gcc";
+    std::string compiler = "gcc";
 #endif
-	if (model == m32)
-	{
-	    modelStr = "-m32";
-	}
+    if (model == m32)
+    {
+	modelStr = "-m32";
+    }
 
-	CreateObject(module, objname);
-	std::string verboseflags;
-	if (verbosity)
-	{
-	    verboseflags = " -v";
-	}
-	std::string debugFlag;
-	if (debugInfo)
-	{
-	    debugFlag = " -g";
-	}
-	std::string memModelStr = " -mcmodel=";
-	switch (memModel)
-	{
-	case small:
-	    memModelStr += "small ";
-	    break;
-	case medium:
-	    memModelStr += "medium -Wl,--no-relax ";
-	    break;
-	case large:
-	    memModelStr += "large -Wl,--no-relax ";
-	    break;
-	default:
-	    ICE("Unknown memory model value");
-	    break;
-	}
+    CreateObject(module, objname);
+    std::string verboseflags;
+    if (verbosity)
+    {
+	verboseflags = " -v";
+    }
+    std::string debugFlag;
+    if (debugInfo)
+    {
+	debugFlag = " -g";
+    }
+    std::string memModelStr = " -mcmodel=";
+    switch (memModel)
+    {
+    case small:
+	memModelStr += "small ";
+	break;
+    case medium:
+	memModelStr += "medium -Wl,--no-relax ";
+	break;
+    case large:
+	memModelStr += "large -Wl,--no-relax ";
+	break;
+    default:
+	ICE("Unknown memory model value");
+	break;
+    }
 
-	std::string cmd = compiler + " " + modelStr + memModelStr + verboseflags + " " + objname + " -L\"" +
-	                  libpath + "\" -lruntime" + modelStr + debugFlag + " -lm -o " + exename;
-	if (verbosity)
-	{
-	    std::cerr << "Executing final link command: " << cmd << std::endl;
-	}
-	int res = system(cmd.c_str());
-	if (res != 0)
-	{
-	    std::cerr << "Error: " << res << std::endl;
-	    return false;
-	}
+    std::string cmd = compiler + " " + modelStr + memModelStr + verboseflags + " " + objname + " -L\"" +
+                      libpath + "\" -lruntime" + modelStr + debugFlag + " -lm -o " + exename;
+    if (verbosity)
+    {
+	std::cerr << "Executing final link command: " << cmd << std::endl;
+    }
+    int res = system(cmd.c_str());
+    if (res != 0)
+    {
+	std::cerr << "Error: " << res << std::endl;
+	return false;
+    }
+    return true;
+}
+
+bool CreateBinary(llvm::Module* module, const std::string& filename, EmitType emit)
+{
+    TIME_TRACE();
+    switch (emit)
+    {
+    case Exe:
+	return CreateExeFile(module, filename);
+
+    case LlvmIr:
+    {
+	std::string                           irName = replace_ext(filename, ".pas", ".ll");
+	std::unique_ptr<llvm::ToolOutputFile> Out(GetOutputStream(irName));
+	llvm::formatted_raw_ostream           FOS(Out->os());
+	module->print(FOS, 0);
+	Out->keep();
 	return true;
     }
-    ICE_IF(emit != LlvmIr, "Expect LLVM IR here..");
+    break;
 
-    std::string                           irName = replace_ext(filename, ".pas", ".ll");
-    std::unique_ptr<llvm::ToolOutputFile> Out(GetOutputStream(irName));
-    llvm::formatted_raw_ostream           FOS(Out->os());
-    module->print(FOS, 0);
-    Out->keep();
-    return true;
+    default:
+	ICE("Unknown output type");
+    };
+    return false;
 }
 
 llvm::Module* CreateModule()

@@ -52,4 +52,5 @@ extern bool        dumpClosureInfo;
 extern EmitType    emitType;
 extern Standard    standard;
 extern std::string libpath;
+extern std::string outFileName;
 #endif

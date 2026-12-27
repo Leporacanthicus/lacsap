@@ -39,10 +39,13 @@ bool     caseInsensitive = true;
 EmitType emitType;
 Standard standard = none;
 bool     dumpClosureInfo = false;
+std::string outFileName;
 
 // Command line option definitions.
 static llvm::cl::opt<std::string> InputFilename(llvm::cl::Positional, llvm::cl::Required,
                                                 llvm::cl::desc("<input file>"));
+static llvm::cl::opt<std::string, true> OutputFilename("o", llvm::cl::desc("Provide output file name"),
+                                                       llvm::cl::location(outFileName));
 
 static llvm::cl::opt<int, true> Verbose("v", llvm::cl::desc("Enable verbose output"),
                                         llvm::cl::location(verbosity));

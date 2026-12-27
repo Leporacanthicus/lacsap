@@ -1,4 +1,6 @@
 // RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
+// RUN: %lacsap %s -O2 && ./%{s:stem} | FileCheck %s
+// RUN: %lacsap %s -O3 && ./%{s:stem} | FileCheck %s
 program bench2(output);
     const size = 10;
     var i, j: integer; a: array[1..size,1..size] of char; ch: char;

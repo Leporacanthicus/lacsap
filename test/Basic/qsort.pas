@@ -1,4 +1,6 @@
 // RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in | FileCheck %s
+// RUN: %lacsap %s -O2 && ./%{s:stem} < %{s:stem}.in | FileCheck %s
+// RUN: %lacsap %s -O3 && ./%{s:stem} < %{s:stem}.in | FileCheck %s
 PROGRAM Sort(input, output);
 CONST
    { Max array size. }

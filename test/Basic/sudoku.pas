@@ -1,4 +1,6 @@
 // RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
+// RUN: %lacsap -O2 %s -o %{s:stem} && ./%{s:stem} | FileCheck %s
+// RUN: %lacsap -O3 %s -o %{s:stem} && ./%{s:stem} | FileCheck %s
 program sudoku;
 
 type

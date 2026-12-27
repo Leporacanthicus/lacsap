@@ -1,4 +1,6 @@
 // RUN: %lacsap %s && ./%{s:stem} < %{s:stem}.in | FileCheck %s
+// RUN: %lacsap -O2 %s -o %{s:stem} && ./%{s:stem} < %{s:stem}.in | FileCheck %s
+// RUN: %lacsap -O3 %s -o %{s:stem} && ./%{s:stem} < %{s:stem}.in | FileCheck %s
 (*
  ****************************************************************************
  *

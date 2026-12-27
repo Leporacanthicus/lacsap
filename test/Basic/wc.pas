@@ -1,4 +1,5 @@
 // RUN: %lacsap %s && ./%{s:stem} | FileCheck %s
+// RUN: %lacsap %s -O2 && ./%{s:stem} | FileCheck %s
 program wordcount;
 
 type
@@ -58,5 +59,4 @@ begin
    wordcount(wc);
    writeln(' ', wc.lines:1, ' ', wc.words:1, ' ', wc.chars:1);
 end.
-// CHECK: 61 155 1011
-
+// CHECK: 61 163 1063

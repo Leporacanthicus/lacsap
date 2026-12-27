@@ -882,6 +882,10 @@ Types::RangeBaseDecl* Parser::ParseRangeOrTypeRange(Types::TypeDecl*& type, Toke
 	    return Error("Type used as index specification should be integral type");
 	}
 	AssertToken(Token::Identifier);
+	if (auto schRange = llvm::dyn_cast<Types::SchemaRange>(type))
+	{
+	    return schRange;
+	}
 	return new Types::RangeDecl(type->GetRange(), type);
     }
 

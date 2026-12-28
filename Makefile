@@ -89,7 +89,6 @@ llvmversion: FORCE
 
 clean:
 	rm -f ${OBJECTS} libruntime.a llvmversion
-	make -C test clean
 	make -C runtime clean .depends
 
 include .depends

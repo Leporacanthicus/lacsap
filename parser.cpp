@@ -2298,7 +2298,6 @@ void Parser::ParseLabels()
 
 ExprAST* Parser::ParseExprElement()
 {
-    //    Token token = TranslateToken(CurrentToken());
     Token token = CurrentToken();
     token = TranslateToken(token);
 

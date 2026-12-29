@@ -2293,23 +2293,6 @@ ExprAST* Parser::ParseStringExpr(const Token& token)
     return new StringExprAST(token.Loc(), token.GetStrVal(), ty);
 }
 
-void Parser::ParseLabels()
-{
-    AssertToken(Token::Label);
-    CCIntegers labels{ Token::Semicolon };
-    if (ParseSeparatedList(*this, labels))
-    {
-	for (auto n : labels.Values())
-	{
-	    if (!nameStack.Add(new LabelDef(n)))
-	    {
-		Error("Multiple label defintions?");
-		return;
-	    }
-	}
-    }
-}
-
 ExprAST* Parser::ParseExprElement()
 {
     Token token = CurrentToken();
@@ -3769,6 +3752,23 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
 	endLoc = CurrentToken().Loc();
     }
     return new BlockAST(loc, v);
+}
+
+void Parser::ParseLabels()
+{
+    AssertToken(Token::Label);
+    CCIntegers labels{ Token::Semicolon };
+    if (ParseSeparatedList(*this, labels))
+    {
+	for (auto n : labels.Values())
+	{
+	    if (!nameStack.Add(new LabelDef(n)))
+	    {
+		Error("Multiple label defintions");
+		return;
+	    }
+	}
+    }
 }
 
 FunctionAST* Parser::ParseFunction(int level)

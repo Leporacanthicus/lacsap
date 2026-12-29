@@ -3757,6 +3757,7 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
 void Parser::ParseLabels()
 {
     AssertToken(Token::Label);
+    Location   loc = CurrentToken().Loc();
     CCIntegers labels{ Token::Semicolon };
     if (ParseSeparatedList(*this, labels))
     {
@@ -3764,7 +3765,7 @@ void Parser::ParseLabels()
 	{
 	    if (!nameStack.Add(new LabelDef(n)))
 	    {
-		Error("Multiple label defintions");
+		Error(loc, "Multiple label definition: '" + std::to_string(n) + "'");
 		return;
 	    }
 	}
@@ -4640,6 +4641,10 @@ bool Parser::ParseProgram(ParserType type)
 	if (tt.GetToken() == Token::Program || tt.GetToken() == Token::Module)
 	{
 	    t = tt.GetToken();
+	}
+	else
+	{
+	    t = Token::Program;
 	}
 	break;
     }

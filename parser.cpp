@@ -79,6 +79,7 @@ public:
     ExprAST* ParseCallOrVariableExpr(const Token& token);
     ExprAST* ParseIdentifierExpr(const Token& token);
     ExprAST* ParseVariableExpr(const NamedObject* def);
+    ExprAST* MakeIntegerExpr(const Location& loc, int64_t val, Types::TypeDecl* type, bool isUnsigned);
     ExprAST* ParseIntegerExpr(const Token& token);
     ExprAST* ParseStringExpr(const Token& token);
     ExprAST* ParseParenExpr();
@@ -251,6 +252,25 @@ static bool IsOneOf(Token::TokenType t, const TerminatorList& list)
 	}
     }
     return false;
+}
+
+static Types::TypeDecl* IntegerTypeFromValue(int64_t val, Types::TypeDecl* type, bool isUnsigned)
+{
+    if (isUnsigned)
+    {
+	if ((val & 0xffffffff) != val)
+	{
+	    type = Types::Get<Types::Int64Decl>();
+	}
+    }
+    else
+    {
+	if (val > std::numeric_limits<int>::max())
+	{
+	    type = Types::Get<Types::Int64Decl>();
+	}
+    }
+    return type;
 }
 
 static ExpectConsuming ShouldConsume(Token::TokenType t, const TerminatorList& list)
@@ -781,12 +801,12 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 	    return Error("Expected '..'");
 	}
 
+	type = startC->Type();
 	if (const Constants::ConstDecl* endC = ParseConstExpr({ endToken, altToken }))
 	{
 	    int64_t start = Constants::ToInt(startC);
 	    int64_t end = Constants::ToInt(endC);
 
-	    type = startC->Type();
 	    if (type != endC->Type())
 	    {
 		return Error(loc, "Expect same type on both sides");
@@ -795,6 +815,9 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 	    {
 		return Error(loc, "Invalid range specification");
 	    }
+
+	    type = IntegerTypeFromValue(end, startC->Type(), false);
+
 	    return new Types::RangeDecl(new Types::Range(start, end), type);
 	}
     }
@@ -2244,27 +2267,20 @@ Types::TypeDecl* Parser::ParseType(const std::string& name, Forwarding maybeForw
     }
 }
 
+ExprAST* Parser::MakeIntegerExpr(const Location& loc, int64_t val, Types::TypeDecl* type, bool isUnsigned)
+{
+    type = IntegerTypeFromValue(val, type, isUnsigned);
+    return new IntegerExprAST(loc, val, type);
+}
+
 ExprAST* Parser::ParseIntegerExpr(const Token& token)
 {
-    int64_t          val = token.GetIntVal();
-    const Location&  loc = token.Loc();
-    Types::TypeDecl* type = Types::Get<Types::IntegerDecl>();
-    if (token.GetToken() == Token::IntegerBitwise)
-    {
-	if ((val & 0xffffffff) != val)
-	{
-	    type = Types::Get<Types::Int64Decl>();
-	}
-    }
-    else
-    {
-	if (val > std::numeric_limits<int>::max())
-	{
-	    type = Types::Get<Types::Int64Decl>();
-	}
-    }
+    int64_t         val = token.GetIntVal();
+    const Location& loc = token.Loc();
     NextToken();
-    return new IntegerExprAST(loc, val, type);
+
+    Types::TypeDecl* type = Types::Get<Types::IntegerDecl>();
+    return MakeIntegerExpr(loc, val, type, token.GetToken() == Token::IntegerBitwise);
 }
 
 ExprAST* Parser::ParseStringExpr(const Token& token)
@@ -3159,7 +3175,12 @@ ExprAST* Parser::ConstDeclToExpr(const Location& loc, Types::TypeDecl* ty, const
 	    }
 	    return Error("Real constant initializer from incompatible type");
 	}
-	return new IntegerExprAST(loc, Constants::ToInt(c), c->Type());
+	Types::TypeDecl* finalTy = c->Type();
+	if (llvm::isa<Types::IntegerDecl, Types::Int64Decl, Types::RangeDecl>(ty))
+	{
+	    finalTy = ty;
+	}
+	return MakeIntegerExpr(loc, Constants::ToInt(c), finalTy, false);
     }
     if (auto rc = llvm::dyn_cast<Constants::RealConstDecl>(c))
     {

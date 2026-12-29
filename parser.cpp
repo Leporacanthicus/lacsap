@@ -654,12 +654,7 @@ bool Parser::AddType(const std::string& name, Types::TypeDecl* ty, bool restrict
 
 bool Parser::AddConst(const std::string& name, const Constants::ConstDecl* cd)
 {
-    if (!nameStack.Add(new ConstDef(name, cd)))
-    {
-	// TODO: Track location better.
-	return ErrorT(bool, "Name " + name + " is already declared as a constant");
-    }
-    return true;
+    return nameStack.Add(new ConstDef(name, cd));
 }
 
 Types::TypeDecl* Parser::ParseSimpleType(bool errOnNoType)
@@ -1294,6 +1289,7 @@ void Parser::ParseOneConstant()
     {
 	return;
     }
+    Location loc = CurrentToken().Loc();
     if (!Expect(Token::Equal, ExpectConsume))
     {
 	return;
@@ -1306,6 +1302,8 @@ void Parser::ParseOneConstant()
 	{
 	    if (!AddConst(nm, new Constants::CompoundConstDecl(CurrentToken().Loc(), ty, init)))
 	    {
+		SkipPast(Token::Semicolon);
+		Error(loc, "Name '" + nm + "' is already declared as a constant");
 		return;
 	    }
 	    if (!Expect(Token::Semicolon, ExpectConsume))
@@ -1330,7 +1328,7 @@ void Parser::ParseOneConstant()
 	}
 	if (!AddConst(nm, cd))
 	{
-	    Error("Duplicate constant declaration");
+	    Error(loc, "Name '" + nm + "' is already declared as a constant");
 	    SkipPast(Token::Semicolon);
 	    return;
 	}
@@ -3150,6 +3148,7 @@ ExprAST* Parser::ParseSetExpr(Types::TypeDecl* setType)
 
 ExprAST* Parser::ConstDeclToExpr(const Location& loc, Types::TypeDecl* ty, const Constants::ConstDecl* c)
 {
+    TRACE();
     if (IsIntegral(c->Type()))
     {
 	if (llvm::isa<Types::RealDecl>(ty))
@@ -3374,10 +3373,22 @@ ExprAST* Parser::ParseInitValue(Types::TypeDecl* ty)
 	    return 0;
 	}
     }
+    // For basic type, such as integer[42], we'll get here wiht the next token being a square
+    // bracket. But we also end up here when parsing elements in an array or record, with no
+    // square bracket.
+    bool requireSquare = false;
+    if (AcceptToken(Token::LeftSquare))
+    {
+	requireSquare = true;
+    }
     if (const Constants::ConstDecl* cd = ParseConstExpr({ Token::Comma, Token::Semicolon, Token::Colon,
                                                           Token::RightSquare, Token::Otherwise,
                                                           Token::RightParen }))
     {
+	if (requireSquare)
+	{
+	    Expect(Token::RightSquare, ExpectConsume);
+	}
 	return new InitValueAST(loc, ty, { ConstDeclToExpr(loc, ty, cd) });
     }
     return 0;

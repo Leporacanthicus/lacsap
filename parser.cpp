@@ -2341,7 +2341,7 @@ ExprAST* Parser::ParseExprElement()
 	return ParseIdentifierExpr(token);
 
     default:
-	return 0;
+	return Error("Invalid expression");
     }
 }
 
@@ -3699,7 +3699,7 @@ ExprAST* Parser::ParseStatement()
 		}
 		else
 		{
-		    return Error("Invalid assignment");
+		    return 0;
 		}
 	    }
 	    return expr;

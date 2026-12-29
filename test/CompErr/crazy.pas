@@ -6,7 +6,8 @@ var
 
 begin
    h := for h := 0 to 80 +
-// CHECK: [[@LINE-1]]:9: Error: Invalid assignment
+// CHECK: [[@LINE-1]]:9: Error: Invalid expression
+// CHECK-NOT: Error:
       while h <> 6 do h := 9
    do
 	 ;

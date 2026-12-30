@@ -5,12 +5,12 @@ procedure p;
 
 begin
    goto 1;
-//CHECK: [[@LINE-1]]:10: Error: Label not defined
+// CHECK: [[@LINE-1]]:10: Error: Label not defined
+// CHECK-NOT: Error:
 end; { p }
 
 
 
 begin
-   1:
      p;
 end.

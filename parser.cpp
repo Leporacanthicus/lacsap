@@ -3375,7 +3375,7 @@ ExprAST* Parser::ParseInitValue(Types::TypeDecl* ty)
 	    return 0;
 	}
     }
-    // For basic type, such as integer[42], we'll get here wiht the next token being a square
+    // For basic type, such as integer[42], we'll get here with the next token being a square
     // bracket. But we also end up here when parsing elements in an array or record, with no
     // square bracket.
     bool requireSquare = false;
@@ -3704,7 +3704,7 @@ ExprAST* Parser::ParseStatement()
 	}
 	return 0;
     }
-    return Error("Syntax error");
+    ICE("Should not get here");
 }
 
 BlockAST* Parser::ParseBlock(Location& endLoc)
@@ -3727,8 +3727,11 @@ BlockAST* Parser::ParseBlock(Location& endLoc)
 	    int n = token.GetIntVal();
 	    if (!nameStack.FindTopLevel(std::to_string(n)))
 	    {
-		std::cerr << "Label=" << n << " at " << token.Loc() << std::endl;
 		SkipPast(Token::End);
+		if (!nameStack.Find(std::to_string(n)))
+		{
+		    return Error(token.Loc(), "Label '" + std::to_string(n) + "' not declared");
+		}
 		return Error(token.Loc(), "Can't use label in a different scope than the declaration");
 	    }
 	    v.push_back(new LabelExprAST(token.Loc(), { { n, n } }, 0));
@@ -3890,6 +3893,11 @@ FunctionAST* Parser::ParseFunction(int level)
     {
 	switch (CurrentToken().GetToken())
 	{
+	    // May have a superfluous semicolon. Skip it.
+	case Token::Semicolon:
+	    NextToken();
+	    break;
+
 	case Token::Var:
 	    if (VarDeclAST* v = ParseVarDecls())
 	    {
@@ -4204,7 +4212,7 @@ ExprAST* Parser::ParseCaseExpr()
 	    break;
 
 	default:
-	    return Error("Syntax error: Expected ',' or ':' in case-statement");
+	    return Error("Expected ',' or ':' in case-statement");
 	}
     } while (!AcceptToken(Token::End));
     return new CaseExprAST(loc, expr, labels, otherwise);
@@ -4537,7 +4545,7 @@ ExprAST* Parser::ParseRead()
 	kind = ReadAST::ReadKind::ReadStr;
 	break;
     default:
-	llvm_unreachable("Unexpected type of read operation");
+	ICE("Unexpected type of read operation");
 	return 0;
     }
 

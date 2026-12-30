@@ -469,6 +469,7 @@ bool In(const T& needle, const V& haystack)
 
 void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
 {
+    TRACE();
     bool done = false;
     do
     {
@@ -746,6 +747,7 @@ int64_t Parser::ParseConstantValue(Token::TokenType& tt, Types::TypeDecl*& type)
 	tt = CurrentToken().GetToken();
 
 	std::string name = CurrentToken().GetIdentName();
+	Location    loc = CurrentToken().Loc();
 
 	if (const Constants::ConstDecl* cd = GetConstDecl(name))
 	{
@@ -760,7 +762,7 @@ int64_t Parser::ParseConstantValue(Token::TokenType& tt, Types::TypeDecl*& type)
 	else
 	{
 	    tt = Token::Unknown;
-	    return ErrorT(int, "Invalid constant, expected identifier for enumerated type");
+	    return ErrorT(int, loc, "Invalid constant, expected identifier for enumerated type");
 	}
 	break;
     }
@@ -1791,7 +1793,6 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
 			    {
 				if (n == f->Name())
 				{
-				    SkipPast(Token::End);
 				    return Error("Duplicate field name '" + n + "' in record");
 				}
 			    }
@@ -1856,6 +1857,7 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 	    Types::FieldDecl* markerField = 0;
 	    if (!(variant = ParseVariantDecl(markerField)))
 	    {
+		SkipPast(Token::End);
 		return false;
 	    }
 	    if (markerField)
@@ -1939,7 +1941,6 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 			    {
 				// TODO: Maybe needs better location.
 				Location loc = CurrentToken().Loc();
-				SkipPast(Token::End);
 				return ErrorT(bool, loc, "Duplicate field name '" + n + "' in record");
 			    }
 			}
@@ -2000,6 +2001,7 @@ Types::RecordDecl* Parser::ParseRecordDecl()
 	}
 	return rd;
     }
+    SkipPast(Token::End);
     return 0;
 }
 

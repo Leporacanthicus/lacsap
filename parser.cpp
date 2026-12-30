@@ -1184,6 +1184,7 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
 	std::string name = GetIdentifier(NoExpectConsume);
 	if ((cd = ParseConstFunction(name)))
 	{
+	    // Do Nothing
 	}
 	else if (const EnumDef* ed = GetEnumValue(name))
 	{
@@ -1226,7 +1227,6 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
 	    {
 		if (const auto rd = llvm::dyn_cast<Constants::RealConstDecl>(cd))
 		{
-		    ;
 		    cd = new Constants::RealConstDecl(loc, -rd->Value());
 		}
 		else if (const auto id = llvm::dyn_cast<Constants::IntConstDecl>(cd))
@@ -3208,8 +3208,7 @@ public:
 	    if (!llvm::isa<Constants::IntConstDecl, Constants::EnumConstDecl, Constants::CharConstDecl,
 	                   Constants::BoolConstDecl>(cd))
 	    {
-		parser.Error("Initializer index should be an integral type");
-		return false;
+		return parser.ErrorT(bool, "Initializer index should be an integral type");
 	    }
 	    int  value = Constants::ToInt(cd);
 	    int  end = 0;
@@ -3224,8 +3223,7 @@ public:
 		if (!llvm::isa<Constants::IntConstDecl, Constants::EnumConstDecl, Constants::CharConstDecl,
 		               Constants::BoolConstDecl>(cd))
 		{
-		    parser.Error("Initializer index should be an integral type");
-		    return false;
+		    return parser.ErrorT(bool, "Initializer index should be an integral type");
 		}
 		end = Constants::ToInt(cd);
 		hasEnd = true;

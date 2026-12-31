@@ -225,6 +225,7 @@ private:
     bool                      nextTokenValid;
     std::string               moduleName;
     int                       errCnt;
+    bool                      hasError;
     Stack<const NamedObject*> nameStack;
     std::vector<ExprAST*>     ast;
 };
@@ -311,6 +312,7 @@ public:
 
 void Parser::PrintError(const char* file, int line, const Location& loc, const std::string& msg)
 {
+    hasError = true;
     if (verbosity)
     {
 	std::cerr << file << ": " << line << ": Error Message" << std::endl;
@@ -508,6 +510,7 @@ void Parser::IterateOverDeclarations(const std::string& description, FN func)
 
     do
     {
+	hasError = false;
 	func();
 	t = CurrentToken().GetToken();
 	if (t != Token::Identifier && !In(t, terminators))
@@ -939,6 +942,7 @@ Constants::ConstDecl* Parser::ParseConstEval(const Constants::ConstDecl* lhs, co
 	{
 	    return *tmpL / *tmpR;
 	}
+	return Error("Expected numeric values for '/' operation");
     }
 
     case Token::Div:
@@ -949,7 +953,11 @@ Constants::ConstDecl* Parser::ParseConstEval(const Constants::ConstDecl* lhs, co
 	return Error("Expected integer constants for 'div' operation");
 
     case Token::Mod:
-	return *lhs % *rhs;
+	if (llvm::isa<Constants::IntConstDecl>(lhs) && llvm::isa<Constants::IntConstDecl>(rhs))
+	{
+	    return *lhs % *rhs;
+	}
+	return Error("Expected integer constants for 'mod' operation");
 
     case Token::And:
 	return *lhs & *rhs;
@@ -1350,7 +1358,12 @@ void Parser::ParseOneConstant()
 	const Constants::ConstDecl* cd = ParseConstExpr({ Token::Semicolon });
 	if (!cd)
 	{
-	    Error("Invalid constant value");
+	    // Only print generic error if there's no other error for
+	    // this set of code.
+	    if (!hasError)
+	    {
+		Error("Invalid constant value");
+	    }
 	    SkipPast(Token::Semicolon);
 	    return;
 	}
@@ -4946,7 +4959,7 @@ ExprAST* Parser::Parse(ParserType type)
     return ParseUnit(type);
 }
 
-Parser::Parser(Source& source) : lexer(source), nextTokenValid(false), errCnt(0)
+Parser::Parser(Source& source) : lexer(source), nextTokenValid(false), errCnt(0), hasError(false)
 {
     const llvm::fltSemantics& sem = llvm::APFloat::IEEEdouble();
     double                    maxReal = llvm::APFloat::getLargest(sem).convertToDouble();

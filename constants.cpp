@@ -610,7 +610,7 @@ namespace Constants
 	{
 	    return new RealConstDecl(ic->Loc(), ic->Value());
 	}
-	return ErrorConst("Expected an integer constant");
+	return 0;
     }
 
 } // namespace Constants

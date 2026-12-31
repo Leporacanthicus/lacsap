@@ -499,6 +499,7 @@ void Parser::SkipPast(const std::vector<Token::TokenType>& ttList)
 template<typename FN>
 void Parser::IterateOverDeclarations(const std::string& description, FN func)
 {
+    TRACE();
     static const std::vector<Token::TokenType> terminators = { Token::Begin,          Token::Type,
 	                                                       Token::Const,          Token::Var,
 	                                                       Token::Procedure,      Token::Function,
@@ -798,10 +799,7 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
     if (startC)
     {
 	Location loc = CurrentToken().Loc();
-	if (!Expect(Token::DotDot, ExpectConsume))
-	{
-	    return Error("Expected '..'");
-	}
+	AssertToken(Token::DotDot);
 
 	type = startC->Type();
 	if (const Constants::ConstDecl* endC = ParseConstExpr({ endToken, altToken }))
@@ -811,10 +809,12 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 
 	    if (type != endC->Type())
 	    {
+		SkipPast(Token::Semicolon);
 		return Error(loc, "Expect same type on both sides");
 	    }
 	    if (end < start)
 	    {
+		SkipPast(Token::Semicolon);
 		return Error(loc, "Invalid range specification");
 	    }
 
@@ -867,6 +867,7 @@ Types::RangeBaseDecl* Parser::ParseRange(Types::TypeDecl*& type, Token::TokenTyp
 	    {
 		if (type != highDef->Type())
 		{
+		    SkipPast(Token::Semicolon);
 		    return Error(loc, "Expected same type for both high and low variable");
 		}
 		return new Types::DynRangeDecl(lowName, highName, type);

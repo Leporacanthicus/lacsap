@@ -7,6 +7,6 @@ var
 const
    b = a * 7;
 // CHECK: [[@LINE-1]]:8: Error: Invalid constant value
+// CHECK-NOT: Error:
 begin
-   writeln(b);
 end.

@@ -1109,7 +1109,10 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
     {
     case Token::LeftParen:
 	AssertToken(Token::LeftParen);
-	cd = ParseConstExpr({ Token::RightParen });
+	if (!(cd = ParseConstExpr({ Token::RightParen })))
+	{
+	    return 0;
+	}
 	// We don't eat the right paren here, it gets eaten later.
 	if (!Expect(Token::RightParen, ExpectConsume))
 	{
@@ -1124,7 +1127,7 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
     case Token::StringLiteral:
 	if (unaryToken != Token::Unknown)
 	{
-	    return Error("Unary + or - not allowed for string constants");
+	    return Error("Unary operation not allowed for string constants");
 	}
 	cd = new Constants::StringConstDecl(loc, CurrentToken().GetStrVal());
 	NextToken();
@@ -1160,7 +1163,7 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
     case Token::Char:
 	if (unaryToken != Token::Unknown)
 	{
-	    return Error("Unary + or - not allowed for char constants");
+	    return Error("Unary operation not allowed for char constants");
 	}
 	cd = new Constants::CharConstDecl(loc, (char)CurrentToken().GetIntVal());
 	NextToken();
@@ -1248,8 +1251,8 @@ const Constants::ConstDecl* Parser::ParseConstTerm(const Location& loc)
 		}
 		else
 		{
-		    return Error("Can't negate the type of " + CurrentToken().GetIdentName() +
-		                 " only integer and real types can be negated");
+		    return Error("Can't negate '" + CurrentToken().GetIdentName() +
+		                 "' only integer and real types can be negated");
 		}
 	    }
 	    NextToken();
@@ -1350,6 +1353,7 @@ void Parser::ParseOneConstant()
 	else
 	{
 	    Error("Unexpected constant content");
+	    SkipPast(Token::Semicolon);
 	    return;
 	}
     }

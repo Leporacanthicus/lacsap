@@ -186,7 +186,7 @@ void CallGraphClosureCollector::CollectUseData(FunctionAST* f)
     f->accept(collector);
     if (!llvm::isa<Types::VoidDecl>(f->Proto()->Type()))
     {
-	AddVarDecls({ VarDef(f->Proto()->Name(), f->Proto()->Type()) }, f);
+	AddVarDecls({ VarDef(f->Proto()->Loc(), f->Proto()->Name(), f->Proto()->Type()) }, f);
     }
     AddVarDecls(f->Proto()->Args(), f);
     if (dumpClosureInfo)
@@ -302,8 +302,8 @@ void BuildClosures(ExprAST* ast)
 		std::cerr << "For function '" << func->Proto()->Name() << "' add closure: " << std::endl;
 		closure->dump();
 	    }
-	    func->Proto()->AddExtraArgsFirst(
-	        { VarDef(func->ClosureName(), closure, VarDef::Flags::Reference | VarDef::Flags::Closure) });
+	    func->Proto()->AddExtraArgsFirst({ VarDef(func->Proto()->Loc(), func->ClosureName(), closure,
+	                                              VarDef::Flags::Reference | VarDef::Flags::Closure) });
 	    UpdateCallVisitor updater(func->Proto());
 	    ast->accept(updater);
 	}

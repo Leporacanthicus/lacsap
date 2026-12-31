@@ -197,7 +197,8 @@ public:
     Types::TypeDecl*            GetTypeDecl(const std::string& name);
     Types::TypeDecl*            GetTypeFromExpression();
     const Constants::ConstDecl* GetConstDecl(const std::string& name);
-    bool AddType(const std::string& name, Types::TypeDecl* type, bool restricted = false);
+    bool                        AddType(const Location& loc, const std::string& name, Types::TypeDecl* type,
+                                        bool restricted = false);
     bool AddConst(const std::string& name, const Constants::ConstDecl* cd);
 
     std::vector<VarDef> CalculateUsedVars(FunctionAST* fn, const std::vector<const NamedObject*>& varsUsed,
@@ -672,14 +673,14 @@ const EnumDef* Parser::GetEnumValue(const std::string& name)
     return llvm::dyn_cast_or_null<EnumDef>(nameStack.Find(name));
 }
 
-bool Parser::AddType(const std::string& name, Types::TypeDecl* ty, bool restricted)
+bool Parser::AddType(const Location& loc, const std::string& name, Types::TypeDecl* ty, bool restricted)
 {
-    return nameStack.Add(new TypeDef(name, ty, restricted));
+    return nameStack.Add(new TypeDef(loc, name, ty, restricted));
 }
 
 bool Parser::AddConst(const std::string& name, const Constants::ConstDecl* cd)
 {
-    return nameStack.Add(new ConstDef(name, cd));
+    return nameStack.Add(new ConstDef(cd->Loc(), name, cd));
 }
 
 Types::TypeDecl* Parser::ParseSimpleType(bool errOnNoType)
@@ -1397,6 +1398,7 @@ Types::Schema* Parser::ParseSchemaVars()
     std::vector<VarDef>      args;
     while (!AcceptToken(Token::RightParen))
     {
+	Location    loc = CurrentToken().Loc();
 	std::string arg = GetIdentifier(ExpectConsume);
 	if (arg.empty())
 	{
@@ -1410,7 +1412,7 @@ Types::Schema* Parser::ParseSchemaVars()
 	    {
 		for (auto n : names)
 		{
-		    VarDef v(n, type);
+		    VarDef v(loc, n, type);
 		    args.push_back(v);
 		}
 		names.clear();
@@ -1486,7 +1488,7 @@ void Parser::ParseOneType(std::vector<Types::PointerDecl*>& incomplete)
     }
 
     ICE_IF(!ty, "Expect to have parsed a type here");
-    if (!AddType(name, ty, restricted))
+    if (!AddType(loc, name, ty, restricted))
     {
 	Error(loc, "Name '" + name + "' is already defined");
 	return;
@@ -1599,7 +1601,8 @@ Types::EnumDecl* Parser::ParseEnumDef()
 	Types::EnumDecl* ty = new Types::EnumDecl(ccv.Names(), Types::Get<Types::IntegerDecl>());
 	for (auto v : ty->Values())
 	{
-	    if (!nameStack.Add(new EnumDef(v.name, v.value, ty)))
+	    // TODO: Better location would be nice.
+	    if (!nameStack.Add(new EnumDef(LastToken().Loc(), v.name, v.value, ty)))
 	    {
 		return Error("Enumerated value by name " + v.name + " already exists");
 	    }
@@ -2156,7 +2159,8 @@ Types::ClassDecl* Parser::ParseClassDecl(const std::string& name)
 	    if ((*f)->IsStatic())
 	    {
 		std::string vname = name + "$" + (*f)->Name();
-		vars.push_back(VarDef(vname, (*f)->SubType()));
+		// Better location needed.
+		vars.push_back(VarDef(loc, vname, (*f)->SubType()));
 	    }
 	    f++;
 	}
@@ -3427,7 +3431,7 @@ void Parser::ParseOneVarDecl(std::vector<VarDef>& varList)
 	{
 	    for (auto n : ccv.Names())
 	    {
-		VarDef v(n, type);
+		VarDef v(LastToken().Loc(), n, type);
 		varList.push_back(v);
 		if (!nameStack.Add(new VarDef(v)))
 		{
@@ -3591,7 +3595,7 @@ PrototypeAST* Parser::ParsePrototype(Parser::NamePolicy nmPolicy)
 		if (PrototypeAST* proto = ParsePrototype(NamePolicy::Named))
 		{
 		    Types::TypeDecl* type = new Types::FuncPtrDecl(proto);
-		    VarDef           v(proto->Name(), type);
+		    VarDef           v(proto->Loc(), proto->Name(), type);
 		    args.push_back(v);
 		    if (CurrentToken().GetToken() != Token::RightParen &&
 		        !Expect(Token::Semicolon, ExpectConsume))
@@ -3623,13 +3627,14 @@ PrototypeAST* Parser::ParsePrototype(Parser::NamePolicy nmPolicy)
 		}
 
 		names.push_back(arg);
+		Location loc = CurrentToken().Loc();
 		if (AcceptToken(Token::Colon))
 		{
 		    if (Types::TypeDecl* type = ParseType("", NoForwarding))
 		    {
 			for (auto n : names)
 			{
-			    VarDef v(n, type, flags);
+			    VarDef v(loc, n, type, flags);
 			    args.push_back(v);
 			}
 			flags = VarDef::Flags::None;
@@ -3786,7 +3791,7 @@ void Parser::ParseLabels()
     {
 	for (auto n : labels.Values())
 	{
-	    if (!nameStack.Add(new LabelDef(n)))
+	    if (!nameStack.Add(new LabelDef(loc, n)))
 	    {
 		Error(loc, "Multiple label definition: '" + std::to_string(n) + "'");
 		return;
@@ -3840,12 +3845,12 @@ FunctionAST* Parser::ParseFunction(int level)
 	    {
 		return Error("Name '" + shortname + "' doesn't appear to be a member function");
 	    }
-	    nmObj = new MembFuncDef(shortname, elem, proto->BaseObj());
+	    nmObj = new MembFuncDef(proto->Loc(), shortname, elem, proto->BaseObj());
 	}
 	else
 	{
 	    Types::TypeDecl* ty = new Types::FunctionDecl(proto);
-	    nmObj = new FuncDef(name, ty, proto);
+	    nmObj = new FuncDef(proto->Loc(), name, ty, proto);
 	    // Procedure = void function. Do not introdce a result name.
 	    if (llvm::isa<Types::VoidDecl>(proto->Type()))
 	    {
@@ -3884,7 +3889,7 @@ FunctionAST* Parser::ParseFunction(int level)
     if (shortname != "" && proto->ResName() != shortname)
     {
 	ICE_IF(!nmObj, "Named object expected");
-	VarDef* vd = new VarDef(proto->ResName(), proto->Type());
+	VarDef* vd = new VarDef(proto->Loc(), proto->ResName(), proto->Type());
 	nameStack.Add(vd);
     }
 
@@ -3897,11 +3902,11 @@ FunctionAST* Parser::ParseFunction(int level)
 	if (auto dty = llvm::dyn_cast<Types::DynArrayDecl>(v.Type()))
 	{
 	    Types::DynRangeDecl* dr = dty->Range();
-	    if (!nameStack.Add(new VarDef(dr->LowName(), dr->SubType())))
+	    if (!nameStack.Add(new VarDef(loc, dr->LowName(), dr->SubType())))
 	    {
 		return Error(loc, "Duplicate name '" + dr->LowName() + "'");
 	    }
-	    if (!nameStack.Add(new VarDef(dr->HighName(), dr->SubType())))
+	    if (!nameStack.Add(new VarDef(loc, dr->HighName(), dr->SubType())))
 	    {
 		return Error(loc, "Duplicate name '" + dr->HighName() + "'");
 	    }
@@ -4274,7 +4279,7 @@ void Parser::ExpandWithNames(const Types::FieldCollection* fields, ExprAST* v, i
 	    {
 		e = new VariantFieldExprAST(CurrentToken().Loc(), v, parentCount, ty);
 	    }
-	    nameStack.Add(new WithDef(f->Name(), e, f->SubType()));
+	    nameStack.Add(new WithDef(CurrentToken().Loc(), f->Name(), e, f->SubType()));
 	}
     }
     if (auto od = const_cast<Types::ClassDecl*>(llvm::dyn_cast<Types::ClassDecl>(fields)))
@@ -4284,7 +4289,7 @@ void Parser::ExpandWithNames(const Types::FieldCollection* fields, ExprAST* v, i
 	{
 	    Types::MemberFuncDecl* mf = const_cast<Types::MemberFuncDecl*>(od->GetMembFunc(i));
 	    std::string            name = mf->Proto()->Name();
-	    nameStack.Add(new MembFuncDef(name, i, od));
+	    nameStack.Add(new MembFuncDef(mf->Proto()->Loc(), name, i, od));
 	}
     }
 }
@@ -4781,7 +4786,7 @@ bool Parser::ParseInterface(InterfaceList& iList)
 	    proto->SetIsForward(true);
 	    std::string      name = proto->Name();
 	    Types::TypeDecl* ty = new Types::FunctionDecl(proto);
-	    FuncDef*         nmObj = new FuncDef(name, ty, proto);
+	    FuncDef*         nmObj = new FuncDef(proto->Loc(), name, ty, proto);
 	    if (!nameStack.Add(nmObj))
 	    {
 		return ErrorT(bool, "Interface name '" + name + "' already exists in");
@@ -4953,12 +4958,13 @@ ExprAST* Parser::Parse(ParserType type)
     TIME_TRACE();
 
     NextToken();
-    VarDef input("input", Types::Get<Types::TextDecl>(), VarDef::Flags::External);
-    VarDef output("output", Types::Get<Types::TextDecl>(), VarDef::Flags::External);
+    Location unknownLoc;
+    VarDef   input(unknownLoc, "input", Types::Get<Types::TextDecl>(), VarDef::Flags::External);
+    VarDef   output(unknownLoc, "output", Types::Get<Types::TextDecl>(), VarDef::Flags::External);
     nameStack.Add(new VarDef(input));
     nameStack.Add(new VarDef(output));
     std::vector<VarDef> varList{ input, output };
-    ast.push_back(new VarDeclAST(Location(), varList));
+    ast.push_back(new VarDeclAST(unknownLoc, varList));
 
     return ParseUnit(type);
 }
@@ -4972,17 +4978,18 @@ Parser::Parser(Source& source) : lexer(source), nextTokenValid(false), errCnt(0)
     int                       maxint = std::numeric_limits<int>::max();
     int64_t                   maxlong = std::numeric_limits<int64_t>::max();
     Location                  unknownLoc;
-    if (!(AddType("integer", Types::Get<Types::IntegerDecl>()) &&
-          AddType("longint", Types::Get<Types::Int64Decl>()) &&
-          AddType("int64", Types::Get<Types::Int64Decl>()) &&
-          AddType("real", Types::Get<Types::RealDecl>()) && AddType("char", Types::Get<Types::CharDecl>()) &&
-          AddType("text", Types::Get<Types::TextDecl>()) &&
-          AddType("boolean", Types::Get<Types::BoolDecl>()) &&
-          AddType("timestamp", Types::GetTimeStampType()) &&
-          AddType("bindingtype", Types::GetBindingType()) &&
-          AddType("complex", Types::Get<Types::ComplexDecl>()) &&
-          nameStack.Add(new EnumDef("false", 0, Types::Get<Types::BoolDecl>())) &&
-          nameStack.Add(new EnumDef("true", 1, Types::Get<Types::BoolDecl>())) &&
+    if (!(AddType(unknownLoc, "integer", Types::Get<Types::IntegerDecl>()) &&
+          AddType(unknownLoc, "longint", Types::Get<Types::Int64Decl>()) &&
+          AddType(unknownLoc, "int64", Types::Get<Types::Int64Decl>()) &&
+          AddType(unknownLoc, "real", Types::Get<Types::RealDecl>()) &&
+          AddType(unknownLoc, "char", Types::Get<Types::CharDecl>()) &&
+          AddType(unknownLoc, "text", Types::Get<Types::TextDecl>()) &&
+          AddType(unknownLoc, "boolean", Types::Get<Types::BoolDecl>()) &&
+          AddType(unknownLoc, "timestamp", Types::GetTimeStampType()) &&
+          AddType(unknownLoc, "bindingtype", Types::GetBindingType()) &&
+          AddType(unknownLoc, "complex", Types::Get<Types::ComplexDecl>()) &&
+          nameStack.Add(new EnumDef(unknownLoc, "false", 0, Types::Get<Types::BoolDecl>())) &&
+          nameStack.Add(new EnumDef(unknownLoc, "true", 1, Types::Get<Types::BoolDecl>())) &&
           AddConst("maxint", new Constants::IntConstDecl(unknownLoc, maxint, Token::Integer)) &&
           AddConst("maxlongint", new Constants::IntConstDecl(unknownLoc, maxlong, Token::Integer)) &&
           AddConst("maxchar", new Constants::IntConstDecl(unknownLoc, maxchar, Token::Integer)) &&

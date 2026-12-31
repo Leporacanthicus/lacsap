@@ -898,11 +898,13 @@ Types::RangeBaseDecl* Parser::ParseRangeOrTypeRange(Types::TypeDecl*& type, Toke
     std::string name = GetIdentifier(NoExpectConsume);
     if ((type = GetTypeDecl(name)))
     {
+	AssertToken(Token::Identifier);
+	Location loc = CurrentToken().Loc();
 	if (!IsIntegral(type))
 	{
-	    return Error("Type used as index specification should be integral type");
+	    SkipPast(Token::Semicolon);
+	    return Error(loc, "Type used as index specification should be integral type");
 	}
-	AssertToken(Token::Identifier);
 	if (auto schRange = llvm::dyn_cast<Types::SchemaRange>(type))
 	{
 	    return schRange;

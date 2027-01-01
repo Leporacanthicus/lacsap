@@ -39,6 +39,12 @@ struct Terminator
 
 using TerminatorList = std::vector<Terminator>;
 
+struct ForwardInfo
+{
+    Types::PointerDecl* ptr;
+    Location            loc;
+};
+
 class Parser : public ParserInterface
 {
 public:
@@ -47,7 +53,6 @@ public:
 	NoForwarding,
 	AllowForwarding
     };
-
     enum class NamePolicy
     {
 	Unnamed,
@@ -156,7 +161,7 @@ public:
 
     // Type declarations and defintitions
     void                ParseTypeDef();
-    void                ParseOneType(std::vector<Types::PointerDecl*>& incomplete);
+    void                ParseOneType(std::vector<ForwardInfo>& incomplete);
     Types::TypeDecl*    ParseSimpleType(bool errOnNoType);
     Types::ClassDecl*   ParseClassDecl(const std::string& name);
     Types::TypeDecl* ParseType(const std::string& name, Forwarding maybeForwarded, Types::Schema* schema = 0);
@@ -194,6 +199,7 @@ public:
 
     // Helper functions for identifier access/checking
     const EnumDef*              GetEnumValue(const std::string& name);
+    const TypeDef*              GetTypeDef(const std::string& name);
     Types::TypeDecl*            GetTypeDecl(const std::string& name);
     Types::TypeDecl*            GetTypeFromExpression();
     const Constants::ConstDecl* GetConstDecl(const std::string& name);
@@ -523,9 +529,14 @@ void Parser::IterateOverDeclarations(const std::string& description, FN func)
     } while (t == Token::Identifier);
 }
 
+const TypeDef* Parser::GetTypeDef(const std::string& name)
+{
+    return llvm::dyn_cast_or_null<const TypeDef>(nameStack.Find(name));
+}
+
 Types::TypeDecl* Parser::GetTypeDecl(const std::string& name)
 {
-    if (const auto typeDef = llvm::dyn_cast_or_null<const TypeDef>(nameStack.Find(name)))
+    if (const TypeDef* typeDef = GetTypeDef(name))
     {
 	return typeDef->Type();
     }
@@ -1438,7 +1449,7 @@ Types::Schema* Parser::ParseSchemaVars()
     return new Types::Schema(args);
 }
 
-void Parser::ParseOneType(std::vector<Types::PointerDecl*>& incomplete)
+void Parser::ParseOneType(std::vector<ForwardInfo>& incomplete)
 {
     std::string    name = GetIdentifier(ExpectConsume);
     const Location loc = CurrentToken().Loc();
@@ -1460,6 +1471,7 @@ void Parser::ParseOneType(std::vector<Types::PointerDecl*>& incomplete)
     }
     bool             restricted = AcceptToken(Token::Restricted);
     Types::TypeDecl* ty = 0;
+    Location         tyLoc = CurrentToken().Loc();
     if ((ty = ParseType(name, AllowForwarding, schema)))
     {
 	if (CurrentToken().GetToken() == Token::LeftSquare || AcceptToken(Token::Value))
@@ -1474,7 +1486,7 @@ void Parser::ParseOneType(std::vector<Types::PointerDecl*>& incomplete)
 	auto pty = llvm::dyn_cast<Types::PointerDecl>(ty);
 	if (pty && pty->IsIncomplete())
 	{
-	    incomplete.push_back(pty);
+	    incomplete.push_back({ pty, tyLoc });
 	}
 	if (!Expect(Token::Semicolon, ExpectConsume))
 	{
@@ -1498,27 +1510,29 @@ void Parser::ParseOneType(std::vector<Types::PointerDecl*>& incomplete)
 // Deal with type name = ... defintions
 void Parser::ParseTypeDef()
 {
-    std::vector<Types::PointerDecl*> incomplete;
+    std::vector<ForwardInfo> incomplete;
     AssertToken(Token::Type);
     IterateOverDeclarations("type", [&incomplete, this]() { ParseOneType(incomplete); });
 
     // Now fix up any incomplete types...
-    for (auto p : incomplete)
+    for (auto& p : incomplete)
     {
-	std::string name = p->SubType()->Name();
-	if (Types::TypeDecl* ty = GetTypeDecl(name))
+	std::string name = p.ptr->SubType()->Name();
+	if (const TypeDef* typeDef = GetTypeDef(name))
 	{
+	    Types::TypeDecl* ty = typeDef->Type();
+	    ICE_IF(!ty, "Expected a type to be named here");
 	    if (llvm::isa<Types::ForwardDecl>(ty))
 	    {
-		Error("Forward declared type '" + name + "' is incomplete");
+		Error(p.loc, "Forward declared type '" + name + "' is incomplete");
 		return;
 	    }
-	    p->SetSubType(ty);
+	    p.ptr->SetSubType(ty);
 	}
 	else
 	{
 	    // TODO: Store token?
-	    Error("Forward declared pointer type not declared: " + name);
+	    Error(p.loc, "Forward declared pointer type not declared: " + name);
 	    return;
 	}
     }
@@ -1620,6 +1634,7 @@ Types::PointerDecl* Parser::ParsePointerType(Forwarding maybeForwarded)
     // If the name is an identifier then it may be name of a not yet declared type.
     // We need to forward declare it, and backpatch later.
     std::string name = GetIdentifier(ExpectConsume);
+
     if (!name.empty())
     {
 	if (maybeForwarded == NoForwarding)

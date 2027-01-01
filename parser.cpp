@@ -69,10 +69,16 @@ public:
     void             NextToken(const char* file, int line);
     const Token&     PeekToken(const char* file, int line);
     const Token&     LastToken() const;
-    void             SkipTo(const std::vector<Token::TokenType>& ttList);
-    void             SkipTo(Token::TokenType tt) { SkipTo(std::vector<Token::TokenType>{ tt }); }
-    void             SkipPast(const std::vector<Token::TokenType>& ttList);
-    void             SkipPast(Token::TokenType tt) { SkipPast(std::vector<Token::TokenType>{ tt }); }
+    void             SkipTo(const char* file, int line, const std::vector<Token::TokenType>& ttList);
+    void             SkipTo(const char* file, int line, Token::TokenType tt)
+    {
+	SkipTo(file, line, std::vector<Token::TokenType>{ tt });
+    }
+    void SkipPast(const char* file, int line, const std::vector<Token::TokenType>& ttList);
+    void SkipPast(const char* file, int line, Token::TokenType tt)
+    {
+	SkipPast(file, line, std::vector<Token::TokenType>{ tt });
+    }
 
     // Helper function
     template<typename FN>
@@ -460,25 +466,18 @@ bool Parser::AcceptToken(Token::TokenType type, const char* file, int line)
     return false;
 }
 
-#define NextToken() NextToken(__FILE__, __LINE__)
-#define PeekToken() PeekToken(__FILE__, __LINE__)
-#define ExpectSemicolonOrEnd() ExpectSemicolonOrEnd(__FILE__, __LINE__)
-#define Expect(t, e) Expect(t, e, __FILE__, __LINE__)
-#define AssertToken(t) AssertToken(t, __FILE__, __LINE__)
-#define AcceptToken(t) AcceptToken(t, __FILE__, __LINE__)
-#define GetIdentifier(a) GetIdentifier(__FILE__, __LINE__, a)
-#define Error(a, ...) Error(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
-#define ErrorT(T, a, ...) Error<T>(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
-
 template<typename T, typename V>
-bool In(const T& needle, const V& haystack)
+static bool In(const T& needle, const V& haystack)
 {
     return std::find(haystack.begin(), haystack.end(), needle) != haystack.end();
 }
 
-void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
+void Parser::SkipTo(const char* file, int line, const std::vector<Token::TokenType>& ttList)
 {
-    TRACE();
+    if (verbosity > 0)
+    {
+	std::cerr << file << ":" << line << " SkipTo" << std::endl;
+    }
     bool done = false;
     do
     {
@@ -494,16 +493,28 @@ void Parser::SkipTo(const std::vector<Token::TokenType>& ttList)
 	}
 	else
 	{
-	    NextToken();
+	    NextToken(__FILE__, __LINE__);
 	}
     } while (!done);
 }
 
-void Parser::SkipPast(const std::vector<Token::TokenType>& ttList)
+void Parser::SkipPast(const char* file, int line, const std::vector<Token::TokenType>& ttList)
 {
-    SkipTo(ttList);
-    NextToken();
+    SkipTo(file, line, ttList);
+    NextToken(file, line);
 }
+
+#define NextToken() NextToken(__FILE__, __LINE__)
+#define PeekToken() PeekToken(__FILE__, __LINE__)
+#define ExpectSemicolonOrEnd() ExpectSemicolonOrEnd(__FILE__, __LINE__)
+#define Expect(t, e) Expect(t, e, __FILE__, __LINE__)
+#define AssertToken(t) AssertToken(t, __FILE__, __LINE__)
+#define AcceptToken(t) AcceptToken(t, __FILE__, __LINE__)
+#define GetIdentifier(a) GetIdentifier(__FILE__, __LINE__, a)
+#define Error(a, ...) Error(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
+#define ErrorT(T, a, ...) Error<T>(__FILE__, __LINE__, a __VA_OPT__(, ) __VA_ARGS__)
+#define SkipTo(...) SkipTo(__FILE__, __LINE__ __VA_OPT__(, ) __VA_ARGS__)
+#define SkipPast(...) SkipPast(__FILE__, __LINE__ __VA_OPT__(, ) __VA_ARGS__)
 
 template<typename FN>
 void Parser::IterateOverDeclarations(const std::string& description, FN func)
@@ -1618,7 +1629,7 @@ Types::EnumDecl* Parser::ParseEnumDef()
 	    // TODO: Better location would be nice.
 	    if (!nameStack.Add(new EnumDef(LastToken().Loc(), v.name, v.value, ty)))
 	    {
-		return Error("Enumerated value by name " + v.name + " already exists");
+		return Error("Enumerated value by name '" + v.name + "' already exists");
 	    }
 	}
 	return ty;
@@ -1737,7 +1748,9 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
     }
     if (!IsIntegral(markerTy))
     {
-	return Error("Expect variant selector to be integral type");
+	Location loc = CurrentToken().Loc();
+	SkipPast(Token::End);
+	return Error(loc, "Expect variant selector to be integral type");
     }
     if (!marker.empty())
     {
@@ -1747,30 +1760,24 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
     {
 	return 0;
     }
+    std::vector<int> tags;
+    Location         loc = CurrentToken().Loc();
     do
     {
 	CCConstants labels{ Token::Colon };
 	if (!ParseSeparatedList(*this, labels))
 	{
+	    SkipPast(Token::End);
 	    return 0;
 	}
 	if (*markerTy != *labels.Type())
 	{
-	    // TODO: This needs a better location.
-	    return Error("Marker type does not match member variant type");
+	    Location loc = CurrentToken().Loc();
+	    SkipPast(Token::End);
+	    return Error(loc, "Marker type does not match member variant type");
 	}
-	std::vector<int>& vals = labels.Values();
-	auto              e = vals.end();
-	auto              b = vals.begin();
-	for (auto i = b; i != e; i++)
-	{
-	    auto f = std::find(b, e, *i);
-	    if (f != i && f != e)
-	    {
-		// TODO: Track location.
-		return Error("Value already used: " + std::to_string(*i) + " in variant declaration");
-	    }
-	}
+
+	tags.insert(tags.end(), labels.Values().begin(), labels.Values().end());
 	if (!Expect(Token::LeftParen, ExpectConsume))
 	{
 	    return 0;
@@ -1860,6 +1867,19 @@ Types::VariantDecl* Parser::ParseVariantDecl(Types::FieldDecl*& markerField)
 	    variants.push_back(new Types::FieldDecl("", new Types::RecordDecl(fields, 0), false));
 	}
     } while (CurrentToken().GetToken() != Token::End && CurrentToken().GetToken() != Token::RightParen);
+
+    auto e = tags.end();
+    auto b = tags.begin();
+    for (auto i = b; i != e; i++)
+    {
+	auto f = std::find(b, e, *i);
+	if (f != i && f != e)
+	{
+	    // TODO: Track location.
+	    return Error(loc, "Value already used: " + std::to_string(*i) + " in variant declaration");
+	}
+    }
+
     return new Types::VariantDecl(variants);
 }
 
@@ -1895,7 +1915,7 @@ bool Parser::ParseFields(std::vector<Types::FieldDecl*>& fields, Types::VariantD
 	    Types::FieldDecl* markerField = 0;
 	    if (!(variant = ParseVariantDecl(markerField)))
 	    {
-		SkipPast(Token::End);
+		//		SkipPast(Token::End);
 		return false;
 	    }
 	    if (markerField)
